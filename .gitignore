@@ -1,0 +1,16 @@
+cat << 'EOF' > .gitignore
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / IDE / OS
+node_modules/
+.DS_Store
+EOF

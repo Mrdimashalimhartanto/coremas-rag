@@ -1,0 +1,25 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "declarationMap": false,
+    "outDir": "dist",
+    "rootDir": "src",
+    "types": []
+  },
+  "include": [
+    "src/env.d.ts",
+    "src/types.ts",
+    "src/client.ts",
+    "src/element.ts",
+    "src/index.ts",
+    "src/react.tsx",
+    "src/script.ts",
+    "src/shadcn.tsx",
+    "src/chat-widget.tsx",
+    "src/components/**/*.tsx",
+    "src/lib/**/*.ts"
+  ]
+}

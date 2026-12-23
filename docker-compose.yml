@@ -1,0 +1,22 @@
+services:
+  sqlserver-rag:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: core-emas-rag-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "CoreEmas12345!"
+      MSSQL_PID: "Developer"
+    ports:
+      - "14330:1433"
+    volumes:
+      - sqlserver_rag_data:/var/opt/mssql
+    networks:
+      - core_emas_rag_net
+
+networks:
+  core_emas_rag_net:
+    driver: bridge
+
+volumes:
+  sqlserver_rag_data:

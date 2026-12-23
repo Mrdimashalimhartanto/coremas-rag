@@ -1,0 +1,15 @@
+# Registry npm internal (Verdaccio) untuk scope @core-emas.
+# Jalankan: docker compose -f docker-compose.registry.yml up -d
+# Lalu:    npm config set @core-emas:registry http://localhost:4873
+services:
+  verdaccio:
+    image: verdaccio/verdaccio:5
+    container_name: core-emas-verdaccio
+    ports:
+      - '4873:4873'
+    volumes:
+      - verdaccio_storage:/verdaccio/storage
+    restart: unless-stopped
+
+volumes:
+  verdaccio_storage:

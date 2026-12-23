@@ -1,0 +1,12 @@
+# Contoh konfigurasi registry internal untuk scope @core-emas.
+# Salin ke ~/.npmrc (atau .npmrc project) lalu sesuaikan URL registry-nya.
+#
+# Verdaccio lokal (docker compose / docker run -p 4873:4873 verdaccio/verdaccio):
+# @core-emas:registry=http://localhost:4873
+#
+# Nexus / Artifactory / GitHub Packages / registry internal lain:
+# @core-emas:registry=https://npm.internal.coreemas.co.id/
+#
+# Token auth biasanya ditulis otomatis oleh `npm login` / CI, contoh:
+# //localhost:4873/:_authToken=${NPM_TOKEN}
+# //npm.internal.coreemas.co.id/:_authToken=${NPM_TOKEN}

@@ -1,0 +1,1910 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Core Emas Mint Service API — Branch Module (Sample Sanitized)",
+    "version": "1.0.0",
+    "description": "Kontrak OpenAPI ter-sanitasi untuk pipeline ingestion Core Emas RAG, diselaraskan dengan golden QA modul branch (branch_rag.jsonl) dan docs/branch-api-qa.md. Base path modul branch: `/api/v1/mints/branches` (class `BranchController`, OpenAPI tag `Branch`, deskripsi `Branch API`). Semua endpoint authenticated via `@Authenticated` dan `@SecurityRequirement` untuk `basicAuth` serta `jwtAuth`. Controller meng-inject `BranchService` (branch + branch draft), `OrderService` (request order per branch+supplier), dan `DistributionService` (request distribution per branch); controller tidak menyimpan business logic. Semua response sukses memakai envelope `ResponseDTO<T>` (`success`, `message`, `data`, `error`) dan error memakai `ErrorDetailsDTO` (`code`, `message`, `details`, `timestamp`, `path`). Ganti file ini dengan export Swagger asli dari `/q/openapi` bila tersedia; jangan pernah menaruh kredensial Basic Auth asli."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local/UAT (placeholder, bukan host produksi)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Branch",
+      "description": "Branch API — modul branch: list/detail branch, branch draft, approval draft, serta tab request order dan request distribution per branch."
+    },
+    {
+      "name": "Branch Draft",
+      "description": "Pengajuan branch baru (action CREATE) dan perubahan branch (action UPDATE) melalui mekanisme draft + approval."
+    },
+    {
+      "name": "Order",
+      "description": "Request order per branch dan supplier, termasuk total berat (mint totals) dan export CSV."
+    },
+    {
+      "name": "Distribution",
+      "description": "Request distribution per branch, termasuk total berat (mint totals) dan export CSV."
+    }
+  ],
+  "security": [
+    {
+      "basicAuth": []
+    },
+    {
+      "jwtAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "basicAuth": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "HTTP Basic Auth. Gunakan header `Authorization: Basic <base64(username:password)>`. Untuk pengujian gunakan placeholder `$MINT_BASIC_USER` / `$MINT_BASIC_PASS`; jangan gunakan kredensial produksi."
+      },
+      "jwtAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT Bearer token. Gunakan header `Authorization: Bearer <token>`."
+      }
+    },
+    "schemas": {
+      "ErrorDetailsDTO": {
+        "type": "object",
+        "description": "Detail error pada envelope `ResponseDTO.error`.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "RESOURCE_NOT_FOUND"
+          },
+          "message": {
+            "type": "string",
+            "example": "Branch not found"
+          },
+          "details": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-07-12T10:15:30+07:00"
+          },
+          "path": {
+            "type": "string",
+            "example": "/api/v1/mints/branches/3f1c2a9e-0000-0000-0000-000000000000"
+          }
+        }
+      },
+      "BranchListItemResponse": {
+        "type": "object",
+        "description": "Item pada list branch. Field `id` tidak bisa dipakai untuk sorting (`@FilterBlaze(sort = false)`).",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID branch. Tidak bisa dipakai untuk sorting.",
+            "example": "3f1c2a9e-1111-2222-3333-444455556666"
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama branch. Searchable (`q`).",
+            "example": "KCP Tangerang Jatiuwung"
+          },
+          "code": {
+            "type": "string",
+            "description": "Kode branch. Searchable (`q`).",
+            "example": "ID0010001"
+          },
+          "lastModifiedBy": {
+            "type": "string",
+            "example": "admin.mint"
+          },
+          "lastModifiedDate": {
+            "type": "string",
+            "description": "Format `yyyy-MM-dd'T'HH:mm:ssXXX`.",
+            "example": "2026-07-12T10:15:30+07:00"
+          }
+        }
+      },
+      "BranchDetailItemResponse": {
+        "type": "object",
+        "description": "Detail satu branch.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "3f1c2a9e-1111-2222-3333-444455556666"
+          },
+          "name": {
+            "type": "string",
+            "example": "KCP Tangerang Jatiuwung"
+          },
+          "code": {
+            "type": "string",
+            "example": "ID0010001"
+          },
+          "createdBy": {
+            "type": "string",
+            "example": "admin.mint"
+          },
+          "createdDate": {
+            "type": "string",
+            "example": "2026-07-01T09:00:00+07:00"
+          },
+          "lastModifiedBy": {
+            "type": "string",
+            "example": "admin.mint"
+          },
+          "lastModifiedDate": {
+            "type": "string",
+            "description": "Format `yyyy-MM-dd'T'HH:mm:ssXXX`.",
+            "example": "2026-07-12T10:15:30+07:00"
+          }
+        }
+      },
+      "BranchDraftStatus": {
+        "type": "string",
+        "description": "Status branch draft. Disimpan sebagai string (`@Enumerated(EnumType.STRING)`).",
+        "enum": ["PENDING_CHECK_APPROVAL", "APPROVED", "REJECTED"]
+      },
+      "BranchDraftAction": {
+        "type": "string",
+        "description": "Action branch draft: CREATE untuk pengajuan branch baru, UPDATE untuk perubahan branch yang sudah ada.",
+        "enum": ["CREATE", "UPDATE"]
+      },
+      "ApprovalAction": {
+        "type": "string",
+        "description": "Aksi pada endpoint approval draft.",
+        "enum": ["APPROVE", "REJECT"]
+      },
+      "ExportFormat": {
+        "type": "string",
+        "description": "Format export. Hanya CSV yang didukung.",
+        "enum": ["CSV"],
+        "default": "CSV"
+      },
+      "CreateBranchDraftRequest": {
+        "type": "object",
+        "description": "Body untuk membuat draft branch baru (action CREATE) atau draft perubahan branch (action UPDATE). Hanya berisi `name` dan `code`; field audit tidak boleh dikirim dari body.",
+        "required": ["name", "code"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 50,
+            "pattern": "^[a-zA-Z0-9\\s]+$",
+            "description": "Wajib (`@NotBlank`), maksimal 50 karakter, hanya huruf, angka, dan spasi.",
+            "example": "KCP Tangerang Jatiuwung"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 25,
+            "pattern": "^[a-zA-Z0-9]+$",
+            "description": "Wajib, maksimal 25 karakter, hanya huruf dan angka.",
+            "example": "ID0010001"
+          }
+        },
+        "example": {
+          "name": "KCP Tangerang Jatiuwung",
+          "code": "ID0010001"
+        }
+      },
+      "HandleBranchDraftRequest": {
+        "type": "object",
+        "description": "Body approve/reject branch draft.",
+        "required": ["action"],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/ApprovalAction"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true,
+            "description": "Catatan approval/rejection. Opsional, maksimal 100 karakter. Disimpan untuk APPROVE maupun REJECT dan bisa dibaca lewat detail draft.",
+            "example": "OK"
+          }
+        },
+        "example": {
+          "action": "APPROVE",
+          "notes": "OK"
+        }
+      },
+      "BranchDraftSubmittedResponse": {
+        "type": "object",
+        "description": "Response pembuatan/update branch draft.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID draft (bukan UUID branch).",
+            "example": "9a8b7c6d-1111-2222-3333-444455556666"
+          },
+          "draftNo": {
+            "type": "string",
+            "description": "Nomor draft dari `BusinessNumberGenerator` tipe `BusinessNumberType.BRANCH_DRAFT`, prefix `BRD`, panjang 50.",
+            "example": "BRD1207260001"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BranchDraftStatus"
+          },
+          "action": {
+            "$ref": "#/components/schemas/BranchDraftAction"
+          },
+          "submittedBy": {
+            "type": "string",
+            "description": "Diisi otomatis dari `UserAuditor.getCurrentUser()`.",
+            "example": "admin.mint"
+          },
+          "submittedDate": {
+            "type": "string",
+            "description": "Diisi otomatis `OffsetDateTime.now()`.",
+            "example": "2026-07-12T10:15:30+07:00"
+          }
+        }
+      },
+      "BranchDraftListResponse": {
+        "type": "object",
+        "description": "Item pada list branch draft. Searchable (`q`): `draftNo`, `name`, `code`. Field `id` tidak bisa dipakai untuk sorting.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "9a8b7c6d-1111-2222-3333-444455556666"
+          },
+          "draftNo": {
+            "type": "string",
+            "example": "BRD1207260001"
+          },
+          "name": {
+            "type": "string",
+            "example": "KCP Tangerang Jatiuwung"
+          },
+          "code": {
+            "type": "string",
+            "example": "ID0010001"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BranchDraftStatus"
+          },
+          "action": {
+            "$ref": "#/components/schemas/BranchDraftAction"
+          },
+          "submittedBy": {
+            "type": "string",
+            "nullable": true,
+            "example": "admin.mint"
+          },
+          "submittedDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-07-12T10:15:30+07:00"
+          },
+          "approvedBy": {
+            "type": "string",
+            "nullable": true,
+            "example": "checker.mint"
+          },
+          "approvedDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-07-12T11:00:00+07:00"
+          },
+          "rejectedBy": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "rejectedDate": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        }
+      },
+      "BranchDraftDetailResponse": {
+        "type": "object",
+        "description": "Detail branch draft: field sama dengan list ditambah `notes`.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "9a8b7c6d-1111-2222-3333-444455556666"
+          },
+          "draftNo": {
+            "type": "string",
+            "example": "BRD1207260001"
+          },
+          "name": {
+            "type": "string",
+            "example": "KCP Tangerang Jatiuwung"
+          },
+          "code": {
+            "type": "string",
+            "example": "ID0010001"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BranchDraftStatus"
+          },
+          "action": {
+            "$ref": "#/components/schemas/BranchDraftAction"
+          },
+          "submittedBy": {
+            "type": "string",
+            "nullable": true,
+            "example": "admin.mint"
+          },
+          "submittedDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-07-12T10:15:30+07:00"
+          },
+          "approvedBy": {
+            "type": "string",
+            "nullable": true,
+            "example": "checker.mint"
+          },
+          "approvedDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-07-12T11:00:00+07:00"
+          },
+          "rejectedBy": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "rejectedDate": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Catatan approval/rejection yang dikirim pada endpoint approvals.",
+            "example": "OK"
+          }
+        }
+      },
+      "BranchApprovalResponse": {
+        "type": "object",
+        "description": "Response approve/reject branch draft. Tidak memuat `notes`; gunakan detail draft untuk melihat catatan.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "9a8b7c6d-1111-2222-3333-444455556666"
+          },
+          "draftNo": {
+            "type": "string",
+            "example": "BRD1207260001"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BranchDraftStatus"
+          },
+          "approvedBy": {
+            "type": "string",
+            "nullable": true,
+            "example": "checker.mint"
+          },
+          "approvedDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-07-12T11:00:00+07:00"
+          },
+          "rejectedBy": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "rejectedDate": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        }
+      },
+      "RequestOrderListResponse": {
+        "type": "object",
+        "description": "Item pada list request order per branch dan supplier. `denom`, `totalWeightGrams`, dan `mintFee` diserialisasi sebagai string (`ToStringSerializer`).",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "aa11bb22-3333-4444-5555-666677778888"
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Budi Santoso"
+          },
+          "reservationNo": {
+            "type": "string",
+            "example": "C07E000123"
+          },
+          "requestedDate": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-07-10T09:30:00+07:00"
+          },
+          "supplierName": {
+            "type": "string",
+            "example": "ANTAM"
+          },
+          "denom": {
+            "type": "string",
+            "example": "10 gr"
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 2
+          },
+          "totalWeightGrams": {
+            "type": "string",
+            "example": "20.00"
+          },
+          "branchName": {
+            "type": "string",
+            "example": "KCP Tangerang Jatiuwung"
+          },
+          "mintFee": {
+            "type": "string",
+            "example": "50000.00"
+          },
+          "transactionNo": {
+            "type": "string",
+            "nullable": true,
+            "example": "TRX000123"
+          },
+          "offsetDays": {
+            "type": "integer",
+            "nullable": true,
+            "readOnly": true,
+            "description": "Selisih hari antara `requestedDate` dan waktu sekarang (`ChronoUnit.DAYS.between`); null jika `requestedDate` null. Tidak disimpan di database."
+          },
+          "offsetDaysWarning": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "description": "Hasil `OffsetDaysWarningHelper.resolveWarning(offsetDays)`. Tidak disimpan di database."
+          }
+        }
+      },
+      "InquiryOrderResponse": {
+        "type": "object",
+        "description": "Total berat request order (mint totals) per branch dan supplier.",
+        "properties": {
+          "totalWeightGrams": {
+            "type": "string",
+            "description": "BigDecimal diserialisasi sebagai string; penjumlahan `totalWeightGrams` dari `MintRequest` berstatus `REQUESTED`.",
+            "example": "120.00"
+          }
+        }
+      },
+      "RequestDistributionListResponse": {
+        "type": "object",
+        "description": "Item pada list request distribution per branch. Berbeda dari list order: ada `orderNo` dan tidak ada `transactionNo`.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "bb22cc33-4444-5555-6666-777788889999"
+          },
+          "orderNo": {
+            "type": "string",
+            "description": "Nomor order dari `order.orderNo`.",
+            "example": "ORD000123"
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Budi Santoso"
+          },
+          "reservationNo": {
+            "type": "string",
+            "example": "C07E000123"
+          },
+          "requestedDate": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-07-10T09:30:00+07:00"
+          },
+          "supplierName": {
+            "type": "string",
+            "example": "ANTAM"
+          },
+          "denom": {
+            "type": "string",
+            "example": "10 gr"
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 2
+          },
+          "totalWeightGrams": {
+            "type": "string",
+            "example": "20.00"
+          },
+          "branchName": {
+            "type": "string",
+            "example": "KCP Tangerang Jatiuwung"
+          },
+          "mintFee": {
+            "type": "string",
+            "example": "50000.00"
+          },
+          "offsetDays": {
+            "type": "integer",
+            "nullable": true,
+            "readOnly": true,
+            "description": "Selisih hari antara `requestedDate` dan waktu sekarang (`ChronoUnit.DAYS.between`); null jika `requestedDate` null. Tidak disimpan di database."
+          },
+          "offsetDaysWarning": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "description": "Hasil `OffsetDaysWarningHelper.resolveWarning(offsetDays)`. Tidak disimpan di database."
+          }
+        }
+      },
+      "InquiryDistributionResponse": {
+        "type": "object",
+        "description": "Total berat request distribution per branch.",
+        "properties": {
+          "totalWeightGrams": {
+            "type": "string",
+            "description": "BigDecimal diserialisasi sebagai string; penjumlahan `totalWeightGrams` dari `MintRequest` berstatus `ORDERED`. Bernilai `0` jika branch terintegrasi IMS.",
+            "example": "80.00"
+          }
+        }
+      },
+      "PageResponseBranchListItem": {
+        "type": "object",
+        "description": "Pagination envelope untuk list branch. Berada di field `data` pada `ResponseDTO`.",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BranchListItemResponse"
+            }
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 42
+          },
+          "totalPages": {
+            "type": "integer",
+            "description": "ceil(totalElements / size).",
+            "example": 5
+          },
+          "page": {
+            "type": "integer",
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "example": 10
+          },
+          "hasNext": {
+            "type": "boolean",
+            "description": "page < totalPages - 1."
+          },
+          "hasPrevious": {
+            "type": "boolean",
+            "description": "page > 0."
+          }
+        }
+      },
+      "PageResponseBranchDraft": {
+        "type": "object",
+        "description": "Pagination envelope untuk list branch draft.",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BranchDraftListResponse"
+            }
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 12
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 2
+          },
+          "page": {
+            "type": "integer",
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "example": 10
+          },
+          "hasNext": {
+            "type": "boolean"
+          },
+          "hasPrevious": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PageResponseRequestOrder": {
+        "type": "object",
+        "description": "Pagination envelope untuk list request order.",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestOrderListResponse"
+            }
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 25
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 3
+          },
+          "page": {
+            "type": "integer",
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "example": 10
+          },
+          "hasNext": {
+            "type": "boolean"
+          },
+          "hasPrevious": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PageResponseRequestDistribution": {
+        "type": "object",
+        "description": "Pagination envelope untuk list request distribution.",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestDistributionListResponse"
+            }
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 18
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 2
+          },
+          "page": {
+            "type": "integer",
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "example": 10
+          },
+          "hasNext": {
+            "type": "boolean"
+          },
+          "hasPrevious": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BranchListResponse": {
+        "type": "object",
+        "description": "Envelope `ResponseDTO` untuk list branch.",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Branch list fetched successfully"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResponseBranchListItem"
+          },
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetailsDTO"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "BranchDetailResponse": {
+        "type": "object",
+        "description": "Envelope `ResponseDTO` untuk detail branch.",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Branch detail fetched successfully"
+          },
+          "data": {
+            "$ref": "#/components/schemas/BranchDetailItemResponse"
+          },
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetailsDTO"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "BranchDraftSubmittedResponseEnvelope": {
+        "type": "object",
+        "description": "Envelope `ResponseDTO` untuk pembuatan/update branch draft.",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Branch draft created successfully"
+          },
+          "data": {
+            "$ref": "#/components/schemas/BranchDraftSubmittedResponse"
+          },
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetailsDTO"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "BranchDraftListResponseEnvelope": {
+        "type": "object",
+        "description": "Envelope `ResponseDTO` untuk list branch draft.",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Branch drafts fetched successfully"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResponseBranchDraft"
+          },
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetailsDTO"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "BranchDraftDetailResponseEnvelope": {
+        "type": "object",
+        "description": "Envelope `ResponseDTO` untuk detail branch draft.",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Branch draft detail fetched successfully"
+          },
+          "data": {
+            "$ref": "#/components/schemas/BranchDraftDetailResponse"
+          },
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetailsDTO"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "BranchApprovalResponseEnvelope": {
+        "type": "object",
+        "description": "Envelope `ResponseDTO` untuk approve/reject branch draft.",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Branch draft approved successfully"
+          },
+          "data": {
+            "$ref": "#/components/schemas/BranchApprovalResponse"
+          },
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetailsDTO"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "RequestOrderListResponseEnvelope": {
+        "type": "object",
+        "description": "Envelope `ResponseDTO` untuk list request order.",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Request orders fetched successfully"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResponseRequestOrder"
+          },
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetailsDTO"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "RequestDistributionListResponseEnvelope": {
+        "type": "object",
+        "description": "Envelope `ResponseDTO` untuk list request distribution.",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Request distributions fetched successfully"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResponseRequestDistribution"
+          },
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetailsDTO"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "InquiryOrderResponseEnvelope": {
+        "type": "object",
+        "description": "Envelope `ResponseDTO` untuk mint totals order.",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/InquiryOrderResponse"
+          },
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetailsDTO"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "InquiryDistributionResponseEnvelope": {
+        "type": "object",
+        "description": "Envelope `ResponseDTO` untuk mint totals distribution.",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/InquiryDistributionResponse"
+          },
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetailsDTO"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/v1/mints/branches": {
+      "get": {
+        "tags": ["Branch"],
+        "operationId": "getBranchList",
+        "summary": "Mengambil daftar branch (list branch)",
+        "description": "Base path modul branch adalah `/api/v1/mints/branches`, didefinisikan lewat anotasi `@Path(\"/api/v1/mints/branches\")` pada class `BranchController`, dengan OpenAPI tag `Branch` (deskripsi `Branch API`). Menampilkan daftar branch dengan pagination, sorting, filter DSL, dan global search. Response memakai envelope `ResponseDTO` dengan bentuk `RestResponse<ResponseDTO<PageResponseDTO<BranchListItemResponse>>>`: field `success` (boolean), `message` (contoh `Branch list fetched successfully`), `data`, dan `error` (null saat sukses). `data` berisi `content` (List<BranchListItemResponse>), `totalElements` (long), `totalPages` (int), `page` (int), `size` (int), `hasNext` (boolean), `hasPrevious` (boolean). Item `BranchListItemResponse` berisi `id` (UUID, tidak bisa dipakai sorting karena `@FilterBlaze(sort = false)`), `name`, `code`, `lastModifiedBy`, dan `lastModifiedDate` dengan format `yyyy-MM-dd'T'HH:mm:ssXXX`. Filter memakai DSL `field:operator:value`; operator yang didukung: `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `like`, `nlike`, `in`, `nin`. Gabungan AND memakai `;`, OR memakai `|`, dan grouping memakai `(...)`; `like` otomatis membungkus nilai dengan `%value%`, sedangkan `in`/`nin` menerima nilai dipisah koma. Contoh: `filter=code:like:ID001`, `filter=code:like:ID001;name:like:Tangerang`, `filter=code:eq:ID0010002|name:like:Jakarta`, `filter=(code:like:ID001|code:like:ID002);name:like:KCP`. Parameter `q` adalah global search: nilainya diubah menjadi pola `%q%` lalu di-OR-kan ke semua field bertanda `search = true`, yaitu `name` dan `code`; jika tidak ada field searchable, `q` diabaikan. List branch di-cache melalui `BranchService#getCachedBranchList` dengan `@CacheResult(cacheName = \"mint-branch-list\")`; detail branch memakai cache `mint-branch-detail`. Karena anotasi cache tidak aktif pada self-invocation, service meng-inject dirinya sendiri (`BranchService self`). Cache dihapus oleh `invalidateBranchCaches()` (`@CacheInvalidateAll` untuk kedua cache) yang juga memanggil `channelRequestCache.invalidateCatalog()` dan `atgmsBackOfficeService.invalidateAtgmCaches()`. Modul branch sendiri memiliki 13 endpoint handler di `BranchController`: list branch, detail branch, create draft, update draft, list draft, detail draft, approval draft, list request order per branch+supplier, mint totals order, export order CSV, list distribution per branch, mint totals distribution, dan export distribution CSV. Controller meng-inject `BranchService`, `OrderService`, dan `DistributionService`; seluruh business logic berada di service dan data diambil lewat repository/entity view. Semua endpoint authenticated karena class dianotasi `@Authenticated` dan `@SecurityRequirement` untuk `basicAuth` serta `jwtAuth`. Autentikasi: endpoint branch ini authenticated, wajib autentikasi dengan dua skema keamanan `basicAuth` atau `jwtAuth` melalui `@Authenticated` dan `@SecurityRequirement` di level class `BranchController`; request tanpa kredensial valid akan ditolak (HTTP 401). Endpoint yang tersedia di BranchController ada 13 endpoint handler. Daftar lengkap 13 endpoint handler: (1) `GET /api/v1/mints/branches`; (2) `GET /api/v1/mints/branches/{branchId}`; (3) `POST /api/v1/mints/branches/drafts`; (4) `PUT /api/v1/mints/branches/drafts/{branchId}`; (5) `GET /api/v1/mints/branches/drafts`; (6) `GET /api/v1/mints/branches/drafts/{draftId}`; (7) `POST /api/v1/mints/branches/drafts/{draftId}/approvals`; (8) `GET /api/v1/mints/branches/{branchId}/suppliers/{supplierId}/orders`; (9) `GET .../orders/mint-totals`; (10) `GET .../orders/exports`; (11) `GET /api/v1/mints/branches/{branchId}/distributions`; (12) `GET .../distributions/mint-totals`; (13) `GET .../distributions/exports`. Envelope response standar adalah `ResponseDTO<T>` dengan field `success` (boolean), `message` (String), `data` (T), dan `error` (`ErrorDetailsDTO`); sukses dibuat lewat `ResponseDTO.success(message, data)` sehingga `error` bernilai null. `ErrorDetailsDTO` berisi `code`, `message`, `details`, `timestamp`, dan `path`.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "Nomor halaman (0-based). Default `0`. Minimal `0` (`@Min(0)`)."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "description": "Jumlah data per halaman. Default `10`. Minimal `1`, maksimal `100` (`@Min(1) @Max(100)`)."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "lastModifiedDate"
+            },
+            "description": "Field untuk sorting. Default `lastModifiedDate`. Field `id` tidak bisa dipakai untuk sorting (`@FilterBlaze(sort = false)`)."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            },
+            "description": "Arah sorting, `asc` atau `desc`. Default `desc`. Pengecekan case-insensitive: hanya `asc` yang menghasilkan ascending, nilai lain diperlakukan descending."
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter DSL `field:operator:value`. Nilai boleh mengandung `:` karena hanya dua titik dua pertama yang menjadi pemisah. Operator: `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `like`, `nlike`, `in`, `nin`. AND `;`, OR `|`, grouping `(...)`. `like`/`nlike` membungkus nilai dengan `%...%` tanpa escape; `in`/`nin` memecah nilai berdasarkan koma. Field atau operator yang tidak dikenal menghasilkan error validasi filter. Contoh: `filter=code:like:ID001`."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Global search. Nilai diubah menjadi pola `%q%` dan di-OR-kan ke field bertanda `search = true`, yaitu `name` dan `code`. Jika tidak ada field searchable, `q` diabaikan. Berbeda dari `filter` karena tidak menyebut nama field dan hanya mendukung pencarian substring."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Branch list fetched successfully. Body `ResponseDTO<PageResponseDTO<BranchListItemResponse>>`: `success=true`, `message=Branch list fetched successfully`, `data.content` berisi item `id` (UUID), `name`, `code`, `lastModifiedBy`, `lastModifiedDate` (format `yyyy-MM-dd'T'HH:mm:ssXXX`), serta `data.totalElements`, `data.totalPages`, `data.page`, `data.size`, `data.hasNext`, `data.hasPrevious`; `error=null`. `totalPages = ceil(totalElements / size)`, `hasNext = page < totalPages - 1`, `hasPrevious = page > 0`. Hasil di-cache pada `mint-branch-list`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi query gagal: `page < 0`, `size` di luar 1–100, `sort` memakai field yang tidak diizinkan (misalnya `id`), atau DSL `filter` tidak valid."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat mengambil data branch."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}": {
+      "get": {
+        "tags": ["Branch"],
+        "operationId": "getBranchDetail",
+        "summary": "Mengambil detail satu branch",
+        "description": "Mengambil detail branch berdasarkan `branchId` bertipe UUID. Response `ResponseDTO<BranchDetailItemResponse>` dengan message `Branch detail fetched successfully`; item berisi `id`, `name`, `code`, `createdBy`, `createdDate`, `lastModifiedBy`, `lastModifiedDate` (format `yyyy-MM-dd'T'HH:mm:ssXXX`). Jika branch tidak ditemukan, service melempar `ResourceNotFoundException(\"Branch not found\")` yang dipetakan menjadi HTTP 404. Detail branch di-cache pada cache `mint-branch-detail` melalui `BranchService#getCachedBranchDetail` (`@CacheResult`). Autentikasi: endpoint branch ini authenticated, wajib autentikasi dengan dua skema keamanan `basicAuth` atau `jwtAuth` melalui `@Authenticated` dan `@SecurityRequirement` di level class `BranchController`; request tanpa kredensial valid akan ditolak (HTTP 401).",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch yang ingin diambil detailnya. Contoh: `3f1c2a9e-1111-2222-3333-444455556666`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Branch detail fetched successfully. Body `ResponseDTO<BranchDetailItemResponse>`: `success=true`, `message=Branch detail fetched successfully`, `data` berisi `id`, `name`, `code`, `createdBy`, `createdDate`, `lastModifiedBy`, `lastModifiedDate`; `error=null`. Hasil di-cache pada `mint-branch-detail`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nilai `branchId` bukan UUID yang valid."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "404": {
+            "description": "Branch tidak ditemukan: `ResourceNotFoundException(\"Branch not found\")` dipetakan menjadi HTTP 404."
+          },
+          "500": {
+            "description": "Kesalahan internal saat mengambil detail branch."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/drafts": {
+      "post": {
+        "tags": ["Branch", "Branch Draft"],
+        "operationId": "createBranchDraft",
+        "summary": "Membuat branch draft baru (action CREATE)",
+        "description": "Branch tidak dibuat langsung; branch baru dibuat lewat draft + approval. Endpoint ini menerima body `CreateBranchDraftRequest` yang hanya punya dua field: `name` (wajib `@NotBlank`, maksimal 50 karakter, hanya huruf/angka/spasi dengan pola `^[a-zA-Z0-9\\s]+$`) dan `code` (wajib, maksimal 25 karakter, hanya huruf/angka dengan pola `^[a-zA-Z0-9]+$`). Contoh body: `{\"name\":\"KCP Tangerang Jatiuwung\",\"code\":\"ID0010001\"}`. Service mengecek tabel `BRANCH` (bukan tabel draft) dengan `code` yang sama; jika sudah ada, request ditolak `BadRequestException(\"Branch already exists\")` menjadi HTTP 400. Draft yang masih pending tidak menghalangi pembuatan draft lain dengan kode sama. Draft baru selalu berstatus `PENDING_CHECK_APPROVAL` dengan action `CREATE`; field `submittedBy` diisi dari `UserAuditor.getCurrentUser()` dan `submittedDate` dari `OffsetDateTime.now()`, sedangkan `approvedBy`/`approvedDate`/`rejectedBy`/`rejectedDate` masih null. Field audit tidak boleh dikirim dari body. Nomor draft dibuat `BusinessNumberGenerator` tipe `BusinessNumberType.BRANCH_DRAFT` dengan prefix `BRD` dan panjang 50 (contoh `BRD1207260001`). Response `BranchDraftSubmittedResponse` berisi `id` (UUID draft), `draftNo`, `status`, `action`, `submittedBy`, `submittedDate` dengan message `Branch draft created successfully`. Tidak ada endpoint `POST /api/v1/mints/branches` untuk membuat branch langsung. Autentikasi: endpoint branch ini authenticated, wajib autentikasi dengan dua skema keamanan `basicAuth` atau `jwtAuth` melalui `@Authenticated` dan `@SecurityRequirement` di level class `BranchController`; request tanpa kredensial valid akan ditolak (HTTP 401). Setelah draft dibuat, approve lewat `POST /api/v1/mints/branches/drafts/{draftId}/approvals` dengan body `{\"action\":\"APPROVE\"}`; branch baru dan mint fee default baru terbentuk pada panggilan approval tersebut. Status draft memakai enum `BranchDraftStatus`: `PENDING_CHECK_APPROVAL`, `APPROVED`, `REJECTED`. Action draft memakai enum `BranchDraftAction`: `CREATE` untuk pengajuan branch baru, `UPDATE` untuk pengajuan perubahan branch yang sudah ada. Keduanya disimpan sebagai string di database (`@Enumerated(EnumType.STRING)`).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "code"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "pattern": "^[a-zA-Z0-9\\s]+$",
+                    "description": "Wajib (`@NotBlank`), maksimal 50 karakter, hanya huruf, angka, dan spasi.",
+                    "example": "KCP Tangerang Jatiuwung"
+                  },
+                  "code": {
+                    "type": "string",
+                    "maxLength": 25,
+                    "pattern": "^[a-zA-Z0-9]+$",
+                    "description": "Wajib, maksimal 25 karakter, hanya huruf dan angka.",
+                    "example": "ID0010001"
+                  }
+                },
+                "example": {
+                  "name": "KCP Tangerang Jatiuwung",
+                  "code": "ID0010001"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Branch draft created successfully. Body `ResponseDTO<BranchDraftSubmittedResponse>`: `data.id` (UUID draft), `data.draftNo` (prefix `BRD`, contoh `BRD1207260001`), `data.status=PENDING_CHECK_APPROVAL`, `data.action=CREATE`, `data.submittedBy`, `data.submittedDate`; `error=null`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchDraftSubmittedResponseEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi body gagal (`name`/`code` kosong atau melebihi batas/format), atau `code` sudah ada di tabel `BRANCH`: `BadRequestException(\"Branch already exists\")` HTTP 400."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat membuat draft."
+          }
+        }
+      },
+      "get": {
+        "tags": ["Branch", "Branch Draft"],
+        "operationId": "getBranchDraftList",
+        "summary": "Mengambil daftar branch draft",
+        "description": "Menampilkan daftar branch draft dengan pagination, sorting, filter, dan global search. Query param sama seperti list branch: `page` (default 0), `size` (default 10, maks 100), `sort` (default `submittedDate`), `order` (default `desc`), `filter`, dan `q`. Response `ResponseDTO<PageResponseDTO<BranchDraftListResponse>>` dengan message `Branch drafts fetched successfully`. Item `BranchDraftListResponse` berisi `id`, `draftNo`, `name`, `code`, `status`, `action`, `submittedBy`, `submittedDate`, `approvedBy`, `approvedDate`, `rejectedBy`, `rejectedDate`. Field yang bisa dipakai untuk `q` (search) adalah `draftNo`, `name`, dan `code`; `id` tidak bisa dipakai untuk sorting. Filter status memakai nilai enum persis: `filter=status:eq:PENDING_CHECK_APPROVAL`, `filter=status:in:PENDING_CHECK_APPROVAL,APPROVED`, atau kombinasi `filter=status:eq:PENDING_CHECK_APPROVAL;action:eq:UPDATE`. Berbeda dari list branch, list branch draft TIDAK di-cache: `BranchService#getBranchDraftList` langsung memanggil `branchDraftRepository.findAllWithFilter(...)` tanpa `@CacheResult`. Autentikasi: endpoint branch ini authenticated, wajib autentikasi dengan dua skema keamanan `basicAuth` atau `jwtAuth` melalui `@Authenticated` dan `@SecurityRequirement` di level class `BranchController`; request tanpa kredensial valid akan ditolak (HTTP 401). Status draft memakai enum `BranchDraftStatus`: `PENDING_CHECK_APPROVAL`, `APPROVED`, `REJECTED`. Action draft memakai enum `BranchDraftAction`: `CREATE` untuk pengajuan branch baru, `UPDATE` untuk pengajuan perubahan branch yang sudah ada. Keduanya disimpan sebagai string di database (`@Enumerated(EnumType.STRING)`).",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "Nomor halaman (0-based). Default `0`. Minimal `0`."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "description": "Jumlah data per halaman. Default `10`. Minimal `1`, maksimal `100`."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "submittedDate"
+            },
+            "description": "Field untuk sorting. Default `submittedDate`. Field `id` tidak bisa dipakai untuk sorting."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            },
+            "description": "Arah sorting `asc` atau `desc`. Default `desc`; hanya `asc` yang ascending, nilai lain dianggap descending."
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter DSL `field:operator:value` dengan operator `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `like`, `nlike`, `in`, `nin`; AND `;`, OR `|`, grouping `(...)`. Nilai enum harus sama persis dengan nama enum. Contoh: `filter=status:eq:PENDING_CHECK_APPROVAL;action:eq:UPDATE`."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Global search ke field `search = true`: `draftNo`, `name`, dan `code`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Branch drafts fetched successfully. Body `ResponseDTO<PageResponseDTO<BranchDraftListResponse>>`: `data.content` berisi `id`, `draftNo`, `name`, `code`, `status`, `action`, `submittedBy`, `submittedDate`, `approvedBy`, `approvedDate`, `rejectedBy`, `rejectedDate`; ditambah `totalElements`, `totalPages`, `page`, `size`, `hasNext`, `hasPrevious`. List ini tidak di-cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchDraftListResponseEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi query gagal: pagination di luar batas, `sort` tidak diizinkan, atau DSL `filter` tidak valid."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat mengambil list draft."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/drafts/{branchId}": {
+      "put": {
+        "tags": ["Branch", "Branch Draft"],
+        "operationId": "updateBranchDraft",
+        "summary": "Membuat draft perubahan branch yang sudah ada (action UPDATE)",
+        "description": "Mengubah data branch yang sudah ada TIDAK langsung menimpa tabel `BRANCH`; endpoint ini membuat draft baru dengan action `UPDATE` dan status `PENDING_CHECK_APPROVAL`. Path param bernama `branchId` (bukan `draftId`) karena nilainya adalah id branch yang akan diubah, bukan id draft; service memakai nilai tersebut untuk mengisi field `branchId` pada draft baru dan untuk validasi keunikan kode dengan pengecualian `id != branchId`. Body memakai `CreateBranchDraftRequest` (`name`, `code`) dengan aturan yang sama seperti create draft. Service memvalidasi branch harus ada (404 `Branch not found`) dan `code` harus unik selain branch itu sendiri (400 `Branch with code ... already exists`). Draft baru mendapat `draftNo` baru dari `BusinessNumberGenerator` (prefix `BRD`, panjang 50), `submittedBy` dari `UserAuditor.getCurrentUser()`, dan `submittedDate` dari `OffsetDateTime.now()`; perubahan pada tabel `BRANCH` baru terjadi setelah draft di-approve. Response `BranchDraftSubmittedResponse` berisi `id` (UUID draft baru), `draftNo`, `status`, `action=UPDATE`, `submittedBy`, `submittedDate`. Autentikasi: endpoint branch ini authenticated, wajib autentikasi dengan dua skema keamanan `basicAuth` atau `jwtAuth` melalui `@Authenticated` dan `@SecurityRequirement` di level class `BranchController`; request tanpa kredensial valid akan ditolak (HTTP 401). Status draft memakai enum `BranchDraftStatus`: `PENDING_CHECK_APPROVAL`, `APPROVED`, `REJECTED`. Action draft memakai enum `BranchDraftAction`: `CREATE` untuk pengajuan branch baru, `UPDATE` untuk pengajuan perubahan branch yang sudah ada. Keduanya disimpan sebagai string di database (`@Enumerated(EnumType.STRING)`).",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch yang akan diubah (bukan UUID draft). Contoh: `3f1c2a9e-1111-2222-3333-444455556666`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "code"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "pattern": "^[a-zA-Z0-9\\s]+$",
+                    "description": "Wajib, maksimal 50 karakter, hanya huruf, angka, dan spasi.",
+                    "example": "KCP Tangerang Jatiuwung"
+                  },
+                  "code": {
+                    "type": "string",
+                    "maxLength": 25,
+                    "pattern": "^[a-zA-Z0-9]+$",
+                    "description": "Wajib, maksimal 25 karakter, hanya huruf dan angka; harus unik selain branch yang sedang diubah.",
+                    "example": "ID0010001"
+                  }
+                },
+                "example": {
+                  "name": "KCP Tangerang Jatiuwung",
+                  "code": "ID0010001"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Draft perubahan branch berhasil dibuat. Body `ResponseDTO<BranchDraftSubmittedResponse>`: `data.id` adalah UUID draft baru, `data.draftNo` baru, `data.status=PENDING_CHECK_APPROVAL`, `data.action=UPDATE`, `data.submittedBy`, `data.submittedDate`. Perubahan branch belum berlaku sampai draft di-approve.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchDraftSubmittedResponseEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi body gagal, atau `code` sudah dipakai branch lain: `BadRequestException(\"Branch with code ... already exists\")` HTTP 400."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "404": {
+            "description": "Branch yang akan diubah tidak ditemukan: `ResourceNotFoundException(\"Branch not found\")` HTTP 404."
+          },
+          "500": {
+            "description": "Kesalahan internal saat membuat draft update."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/drafts/{draftId}": {
+      "get": {
+        "tags": ["Branch", "Branch Draft"],
+        "operationId": "getBranchDraftDetail",
+        "summary": "Mengambil detail satu branch draft",
+        "description": "Mengambil detail branch draft berdasarkan UUID draft. Response `ResponseDTO<BranchDraftDetailResponse>` dengan message `Branch draft detail fetched successfully`. Field yang dikembalikan sama dengan list draft (`id`, `draftNo`, `name`, `code`, `status`, `action`, `submittedBy`, `submittedDate`, `approvedBy`, `approvedDate`, `rejectedBy`, `rejectedDate`) ditambah `notes` yang berisi catatan approval/rejection. Jika draft tidak ada, muncul `ResourceNotFoundException(\"Branch draft not found\")` atau HTTP 404. Gunakan endpoint ini untuk membaca `notes`, karena response approval tidak memuat `notes`. Autentikasi: endpoint branch ini authenticated, wajib autentikasi dengan dua skema keamanan `basicAuth` atau `jwtAuth` melalui `@Authenticated` dan `@SecurityRequirement` di level class `BranchController`; request tanpa kredensial valid akan ditolak (HTTP 401).",
+        "parameters": [
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID draft branch (field `id` pada `BranchDraftSubmittedResponse`)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Branch draft detail fetched successfully. Body `ResponseDTO<BranchDraftDetailResponse>`: `data` berisi field list draft ditambah `notes` (catatan approval/rejection, nullable).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchDraftDetailResponseEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nilai `draftId` bukan UUID yang valid."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "404": {
+            "description": "Draft tidak ditemukan: `ResourceNotFoundException(\"Branch draft not found\")` HTTP 404."
+          },
+          "500": {
+            "description": "Kesalahan internal saat mengambil detail draft."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/drafts/{draftId}/approvals": {
+      "post": {
+        "tags": ["Branch", "Branch Draft"],
+        "operationId": "approveBranchDraft",
+        "summary": "Approve atau reject branch draft",
+        "description": "Memproses approval branch draft. Body `HandleBranchDraftRequest`: `action` wajib (`@NotNull`) bernilai `APPROVE` atau `REJECT`, dan `notes` opsional maksimal 100 karakter. Contoh: `{\"action\":\"APPROVE\",\"notes\":\"OK\"}`. `notes` di-set ke entity draft sebelum `switch (action)`, sehingga tersimpan baik untuk APPROVE maupun REJECT dan bisa dibaca lewat `GET /api/v1/mints/branches/drafts/{draftId}`. Response `BranchApprovalResponse` berisi `id`, `draftNo`, `status`, `approvedBy`, `approvedDate`, `rejectedBy`, `rejectedDate`; response ini TIDAK memuat `notes`. Message sukses: `Branch draft approved successfully`. Jika action CREATE di-approve: status menjadi `APPROVED`, `approvedBy` diisi user saat ini dan `approvedDate` diisi waktu sekarang, lalu branch baru dibuat dari `name` dan `code` draft, `mintFee` default dibuat untuk setiap kombinasi supplier aktif × denom aktif dengan `mintingFee = 0`, `deliveryFee = 0`, dan `enabled = true`, `branchId` pada draft di-link ke branch hasil pembuatan, dan cache branch di-invalidate. Jika action UPDATE di-approve: status menjadi `APPROVED`, data branch yang ditunjuk `branchId` di-update (`name` dan `code` dari draft) setelah memvalidasi `code` belum dipakai branch lain (`id != branchId`); mint fee TIDAK dibuat ulang. Jika di-reject: status menjadi `REJECTED`, `rejectedBy` diisi user saat ini, `rejectedDate` diisi waktu sekarang, `notes` disimpan, tidak ada perubahan pada tabel `BRANCH`, cache branch tidak di-invalidate, dan `approvedBy`/`approvedDate` tetap null. Tidak ada guard eksplisit terhadap status draft sebelumnya: service hanya mencari draft berdasarkan `id` lalu langsung memproses action, sehingga draft yang sudah APPROVED/REJECTED masih bisa dipanggil ulang. Untuk action CREATE, approve kedua gagal HTTP 400 `Branch with code ... already exists` karena branch sudah terbentuk; untuk UPDATE, approve ulang menimpa data branch dengan nilai draft yang sama. Jika `action` bukan APPROVE/REJECT, `switch` masuk ke cabang `default` dan melempar `BadRequestException(\"Invalid action\")` (HTTP 400); jika `notes` lebih dari 100 karakter, validasi bean gagal sebelum service dipanggil. Autentikasi: endpoint branch ini authenticated, wajib autentikasi dengan dua skema keamanan `basicAuth` atau `jwtAuth` melalui `@Authenticated` dan `@SecurityRequirement` di level class `BranchController`; request tanpa kredensial valid akan ditolak (HTTP 401). Status draft memakai enum `BranchDraftStatus`: `PENDING_CHECK_APPROVAL`, `APPROVED`, `REJECTED`. Action draft memakai enum `BranchDraftAction`: `CREATE` untuk pengajuan branch baru, `UPDATE` untuk pengajuan perubahan branch yang sudah ada. Keduanya disimpan sebagai string di database (`@Enumerated(EnumType.STRING)`).",
+        "parameters": [
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID draft branch yang akan di-approve/di-reject."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": ["APPROVE", "REJECT"],
+                    "description": "Wajib. `APPROVE` untuk menyetujui draft, `REJECT` untuk menolak draft.",
+                    "example": "APPROVE"
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "nullable": true,
+                    "description": "Opsional, maksimal 100 karakter. Disimpan untuk APPROVE maupun REJECT.",
+                    "example": "OK"
+                  }
+                },
+                "example": {
+                  "action": "APPROVE",
+                  "notes": "OK"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Branch draft approved successfully (atau rejected). Body `ResponseDTO<BranchApprovalResponse>`: `data.id`, `data.draftNo`, `data.status` (`APPROVED`/`REJECTED`), `data.approvedBy`, `data.approvedDate`, `data.rejectedBy`, `data.rejectedDate`; tanpa `notes`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchApprovalResponseEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`action` kosong atau bukan `APPROVE`/`REJECT` (`BadRequestException(\"Invalid action\")`), `notes` lebih dari 100 karakter (validasi bean), atau saat approve CREATE/UPDATE kode branch bentrok (`Branch with code ... already exists`)."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "404": {
+            "description": "Draft tidak ditemukan: `ResourceNotFoundException(\"Branch draft not found\")` HTTP 404."
+          },
+          "500": {
+            "description": "Kesalahan internal saat memproses approval."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/suppliers/{supplierId}/orders": {
+      "get": {
+        "tags": ["Branch", "Order"],
+        "operationId": "getRequestOrdersByBranchAndSupplier",
+        "summary": "Mengambil daftar request order per branch dan supplier",
+        "description": "Menampilkan request order untuk satu branch dan satu supplier (tab Order pada halaman detail branch). Sebelum query, `OrderService` memanggil `validateBranchExists(branchId)` dan `validateSupplierExists(supplierId)`; jika salah satu tidak ada muncul `ResourceNotFoundException` yang dipetakan menjadi HTTP 404. Query param: `page` (default 0), `size` (default 10, maks 100), `sort` (default `requestedDate`), `order` (default `desc`), `filter`, dan `q`. Response `ResponseDTO<PageResponseDTO<RequestOrderListResponse>>` dengan message `Request orders fetched successfully`. Item `RequestOrderListResponse` berisi `id`, `customerName`, `reservationNo`, `requestedDate`, `supplierName`, `denom`, `quantity`, `totalWeightGrams`, `branchName`, `mintFee`, `transactionNo`, plus `offsetDays` dan `offsetDaysWarning` yang dihitung otomatis; `denom`, `totalWeightGrams`, dan `mintFee` diserialisasi sebagai string lewat `ToStringSerializer`. `offsetDays` adalah selisih hari antara `requestedDate` dan waktu sekarang (`ChronoUnit.DAYS.between`, null jika `requestedDate` null) dan `offsetDaysWarning` berasal dari `OffsetDaysWarningHelper.resolveWarning(offsetDays)`; keduanya tidak disimpan di database. Field yang bisa difilter: `customerName`, `reservationNo`, `requestedDate`, `supplierName`, `denom`, `quantity`, `totalWeightGrams`, `branchName`, `mintFee`, `transactionNo`. Field `q` (search): `customerName`, `reservationNo`, `supplierName`, `branchName`, `transactionNo`. Contoh filter: `filter=reservationNo:like:C07E`. Autentikasi: endpoint branch ini authenticated, wajib autentikasi dengan dua skema keamanan `basicAuth` atau `jwtAuth` melalui `@Authenticated` dan `@SecurityRequirement` di level class `BranchController`; request tanpa kredensial valid akan ditolak (HTTP 401).",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Harus ada, jika tidak HTTP 404."
+          },
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID supplier. Harus ada, jika tidak HTTP 404."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "Nomor halaman (0-based). Default `0`. Minimal `0`."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "description": "Jumlah data per halaman. Default `10`. Minimal `1`, maksimal `100`."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "requestedDate"
+            },
+            "description": "Field untuk sorting. Default `requestedDate`."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            },
+            "description": "Arah sorting `asc` atau `desc`. Default `desc`."
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter DSL `field:operator:value` (operator `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `like`, `nlike`, `in`, `nin`; AND `;`, OR `|`, grouping `(...)`). Contoh: `filter=reservationNo:like:C07E`."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Global search ke field `customerName`, `reservationNo`, `supplierName`, `branchName`, dan `transactionNo`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request orders fetched successfully. Body `ResponseDTO<PageResponseDTO<RequestOrderListResponse>>`: `data.content` berisi `id`, `customerName`, `reservationNo`, `requestedDate`, `supplierName`, `denom`, `quantity`, `totalWeightGrams`, `branchName`, `mintFee`, `transactionNo`, `offsetDays`, `offsetDaysWarning`; `denom`, `totalWeightGrams`, `mintFee` berupa string. Plus field pagination `totalElements`, `totalPages`, `page`, `size`, `hasNext`, `hasPrevious`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOrderListResponseEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi query gagal (pagination, sort, atau DSL filter)."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "404": {
+            "description": "Branch atau supplier tidak ditemukan: `validateBranchExists(branchId)` / `validateSupplierExists(supplierId)` melempar `ResourceNotFoundException` (HTTP 404) sebelum query dijalankan."
+          },
+          "500": {
+            "description": "Kesalahan internal saat mengambil request order."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/suppliers/{supplierId}/orders/mint-totals": {
+      "get": {
+        "tags": ["Branch", "Order"],
+        "operationId": "getMintTotalsByBranchAndSupplier",
+        "summary": "Mengambil total berat request order (mint totals) per branch dan supplier",
+        "description": "Menghitung total berat request order untuk satu branch dan satu supplier. Tidak ada query param. Response `ResponseDTO<InquiryOrderResponse>` dengan satu field `totalWeightGrams` (BigDecimal, diserialisasi sebagai string). Nilainya adalah penjumlahan `totalWeightGrams` dari `MintRequest` untuk branch+supplier tersebut dengan status `REQUESTED`. Branch dan supplier tetap divalidasi lebih dulu; jika tidak ada muncul `ResourceNotFoundException` (HTTP 404). Autentikasi: endpoint branch ini authenticated, wajib autentikasi dengan dua skema keamanan `basicAuth` atau `jwtAuth` melalui `@Authenticated` dan `@SecurityRequirement` di level class `BranchController`; request tanpa kredensial valid akan ditolak (HTTP 401).",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Harus ada, jika tidak HTTP 404."
+          },
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID supplier. Harus ada, jika tidak HTTP 404."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Body `ResponseDTO<InquiryOrderResponse>`: `data.totalWeightGrams` (string) berisi penjumlahan `totalWeightGrams` dari `MintRequest` berstatus `REQUESTED` untuk branch+supplier tersebut.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InquiryOrderResponseEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "404": {
+            "description": "Branch atau supplier tidak ditemukan (`ResourceNotFoundException`, HTTP 404)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat menghitung mint totals."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/suppliers/{supplierId}/orders/exports": {
+      "get": {
+        "tags": ["Branch", "Order"],
+        "operationId": "exportRequestOrdersByBranchAndSupplier",
+        "summary": "Export request order per branch dan supplier ke CSV",
+        "description": "Mengunduh request order untuk satu branch dan supplier sebagai file CSV. Query param: `filter` (opsional) dan `format` (default `CSV`). Response BUKAN `ResponseDTO`, melainkan stream file dengan content type `text/csv` dan header `Content-Disposition: attachment; filename=\"mint-requests-branch-supplier-<tanggal>.csv\"` di mana tanggal adalah `LocalDate.now()`. Data diurutkan `requestedDate desc`. Hanya format `CSV` yang didukung; format lain menghasilkan `BadRequestException(\"Unsupported export format: ...\")` (HTTP 400). Jumlah baris dibatasi `app.csv.export.size` (nilai di `application.properties` = 10000); jika `totalElements` melebihi batas muncul HTTP 400 `Total elements exceeds the maximum export size: 10000`. Branch dan supplier divalidasi lebih dulu (404 jika tidak ada). Autentikasi: endpoint branch ini authenticated, wajib autentikasi dengan dua skema keamanan `basicAuth` atau `jwtAuth` melalui `@Authenticated` dan `@SecurityRequirement` di level class `BranchController`; request tanpa kredensial valid akan ditolak (HTTP 401).",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Harus ada, jika tidak HTTP 404."
+          },
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID supplier. Harus ada, jika tidak HTTP 404."
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter DSL opsional, format sama seperti endpoint list."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["CSV"],
+              "default": "CSV"
+            },
+            "description": "Format export. Default `CSV`. Hanya `CSV` yang didukung; nilai lain HTTP 400 `Unsupported export format: ...`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File CSV request order. Content type `text/csv`, header `Content-Disposition: attachment; filename=\"mint-requests-branch-supplier-<tanggal>.csv\"` dengan tanggal `LocalDate.now()`. Data diurutkan `requestedDate desc`.",
+            "headers": {
+              "Content-Disposition": {
+                "description": "Contoh: `attachment; filename=\"mint-requests-branch-supplier-2026-07-12.csv\"`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Format selain CSV (`BadRequestException(\"Unsupported export format: ...\")`), atau jumlah baris melebihi `app.csv.export.size` = 10000 (`Total elements exceeds the maximum export size: 10000`)."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "404": {
+            "description": "Branch atau supplier tidak ditemukan (`ResourceNotFoundException`, HTTP 404)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat membuat file export."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/distributions": {
+      "get": {
+        "tags": ["Branch", "Distribution"],
+        "operationId": "getRequestDistributionsByBranch",
+        "summary": "Mengambil daftar request distribution per branch",
+        "description": "Menampilkan request distribution untuk satu branch (tab Distribution pada halaman detail branch). Berbeda dari endpoint order, di sini TIDAK ada `supplierId` karena cakupannya per branch. Query param: `page` (default 0), `size` (default 10, maks 100), `sort` (default `requestedDate`), `order` (default `desc`), `filter`, dan `q`. Response `ResponseDTO<PageResponseDTO<RequestDistributionListResponse>>` dengan message `Request distributions fetched successfully`. Item `RequestDistributionListResponse` berisi `id`, `orderNo`, `customerName`, `reservationNo`, `requestedDate`, `supplierName`, `denom`, `quantity`, `totalWeightGrams`, `branchName`, `mintFee`, `offsetDays`, `offsetDaysWarning`. Perbedaan dengan list order: ada `orderNo` (dari `order.orderNo`) dan tidak ada `transactionNo`. `offsetDays` dihitung dari `requestedDate` terhadap waktu sekarang dan `offsetDaysWarning` dari `OffsetDaysWarningHelper.resolveWarning(offsetDays)`. Autentikasi: endpoint branch ini authenticated, wajib autentikasi dengan dua skema keamanan `basicAuth` atau `jwtAuth` melalui `@Authenticated` dan `@SecurityRequirement` di level class `BranchController`; request tanpa kredensial valid akan ditolak (HTTP 401).",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Harus ada, jika tidak HTTP 404."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "Nomor halaman (0-based). Default `0`. Minimal `0`."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "description": "Jumlah data per halaman. Default `10`. Minimal `1`, maksimal `100`."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "requestedDate"
+            },
+            "description": "Field untuk sorting. Default `requestedDate`."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            },
+            "description": "Arah sorting `asc` atau `desc`. Default `desc`."
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter DSL `field:operator:value` (operator `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `like`, `nlike`, `in`, `nin`; AND `;`, OR `|`, grouping `(...)`)."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Global search ke field yang ditandai `search = true` pada `RequestDistributionListResponse`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request distributions fetched successfully. Body `ResponseDTO<PageResponseDTO<RequestDistributionListResponse>>`: `data.content` berisi `id`, `orderNo`, `customerName`, `reservationNo`, `requestedDate`, `supplierName`, `denom`, `quantity`, `totalWeightGrams`, `branchName`, `mintFee`, `offsetDays`, `offsetDaysWarning`; plus `totalElements`, `totalPages`, `page`, `size`, `hasNext`, `hasPrevious`. Tidak ada `transactionNo`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestDistributionListResponseEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi query gagal (pagination, sort, atau DSL filter)."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "404": {
+            "description": "Branch tidak ditemukan (`ResourceNotFoundException`, HTTP 404)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat mengambil request distribution."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/distributions/mint-totals": {
+      "get": {
+        "tags": ["Branch", "Distribution"],
+        "operationId": "getMintTotalsByBranch",
+        "summary": "Mengambil total berat request distribution (mint totals) per branch",
+        "description": "Menghitung total berat request distribution untuk satu branch. Response `ResponseDTO<InquiryDistributionResponse>` berisi `totalWeightGrams`, yaitu penjumlahan `totalWeightGrams` dari `MintRequest` untuk branch tersebut dengan status `ORDERED`. Jika branch tidak ada, muncul HTTP 404 `Branch <id> not found`. Jika branch terdaftar sebagai branch terintegrasi IMS (`imsFulfillmentVaults.lookupBranchForDistribution(branch)` menghasilkan `ImsBranchVaultLookup.Integrated`), service langsung mengembalikan `InquiryDistributionResponse(BigDecimal.ZERO)` tanpa query; alasannya distribusi branch tersebut dilakukan di sistem IMS, bukan manual di aplikasi Mint. Karena itu mint totals distribution bisa bernilai 0. Autentikasi: endpoint branch ini authenticated, wajib autentikasi dengan dua skema keamanan `basicAuth` atau `jwtAuth` melalui `@Authenticated` dan `@SecurityRequirement` di level class `BranchController`; request tanpa kredensial valid akan ditolak (HTTP 401).",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Harus ada, jika tidak HTTP 404 `Branch <id> not found`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Body `ResponseDTO<InquiryDistributionResponse>`: `data.totalWeightGrams` (string) berisi penjumlahan `totalWeightGrams` dari `MintRequest` berstatus `ORDERED`. Bernilai `0` jika branch terintegrasi IMS (`ImsBranchVaultLookup.Integrated`), tanpa query.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InquiryDistributionResponseEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "404": {
+            "description": "Branch tidak ditemukan: HTTP 404 `Branch <id> not found`."
+          },
+          "500": {
+            "description": "Kesalahan internal saat menghitung mint totals."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/distributions/exports": {
+      "get": {
+        "tags": ["Branch", "Distribution"],
+        "operationId": "exportRequestDistributionsByBranch",
+        "summary": "Export request distribution per branch ke CSV",
+        "description": "Mengunduh request distribution untuk satu branch sebagai file CSV. Query param: `filter` (opsional) dan `format` (default `CSV`). Response BUKAN `ResponseDTO`, melainkan stream `text/csv` dengan header `Content-Disposition: attachment; filename=\"distributions-branch-<tanggal>.csv\"` (tanggal `LocalDate.now()`). Hanya `CSV` yang didukung, batas baris mengikuti `app.csv.export.size` (10000), dan data diurutkan `requestedDate desc`. Untuk branch yang terintegrasi IMS (`ImsBranchVaultLookup.Integrated`), endpoint tetap mengembalikan file CSV tetapi isinya kosong (hanya header) karena service mengembalikan list kosong. Branch tetap divalidasi lebih dulu, jadi branch yang tidak ada menghasilkan 404. Autentikasi: endpoint branch ini authenticated, wajib autentikasi dengan dua skema keamanan `basicAuth` atau `jwtAuth` melalui `@Authenticated` dan `@SecurityRequirement` di level class `BranchController`; request tanpa kredensial valid akan ditolak (HTTP 401).",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Harus ada, jika tidak HTTP 404."
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter DSL opsional, format sama seperti endpoint list."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["CSV"],
+              "default": "CSV"
+            },
+            "description": "Format export. Default `CSV`. Hanya `CSV` yang didukung; nilai lain HTTP 400."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File CSV request distribution. Content type `text/csv`, header `Content-Disposition: attachment; filename=\"distributions-branch-<tanggal>.csv\"`. Data diurutkan `requestedDate desc`. Untuk branch terintegrasi IMS, file hanya berisi header (list kosong).",
+            "headers": {
+              "Content-Disposition": {
+                "description": "Contoh: `attachment; filename=\"distributions-branch-2026-07-12.csv\"`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Format selain CSV, atau jumlah baris melebihi `app.csv.export.size` = 10000."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "404": {
+            "description": "Branch tidak ditemukan (`ResourceNotFoundException`, HTTP 404)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat membuat file export."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,3034 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Demo & playground interaktif Core Emas RAG Widget SDK — embed chat ala Intercom/Crisp dengan script, npm, Web Component, atau React."
+    />
+    <title>Core Emas RAG Widget — Playground &amp; Dokumentasi</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f766e'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fbbf24'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f8f7;
+        --surface: rgba(255, 255, 255, 0.84);
+        --surface-solid: #ffffff;
+        --surface-soft: #f1f6f5;
+        --ink: #0b1f1c;
+        --ink-2: #334744;
+        --muted: #647775;
+        --line: rgba(15, 23, 42, 0.09);
+        --line-strong: rgba(15, 23, 42, 0.14);
+        --primary: #0f766e;
+        --primary-dark: #115e59;
+        --primary-soft: #ccfbf1;
+        --gold: #d97706;
+        --gold-soft: #fef3c7;
+        --danger: #b91c1c;
+        --code-bg: #0b1f1c;
+        --code-bg-2: #0f2a26;
+        --code-ink: #e6f2ef;
+        --radius-lg: 24px;
+        --radius-md: 16px;
+        --radius-sm: 12px;
+        --shadow-card: 0 24px 60px -34px rgba(11, 31, 28, 0.35), 0 2px 8px rgba(11, 31, 28, 0.04);
+        --shadow-float: 0 18px 44px -20px rgba(11, 31, 28, 0.4);
+        --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono',
+          monospace;
+        --max: 1180px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 92px;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font);
+        font-size: 15px;
+        line-height: 1.55;
+        color: var(--ink);
+        background:
+          radial-gradient(900px 520px at 4% -6%, rgba(20, 184, 166, 0.17), transparent 62%),
+          radial-gradient(760px 460px at 100% 2%, rgba(245, 158, 11, 0.15), transparent 58%),
+          radial-gradient(700px 500px at 55% 100%, rgba(15, 118, 110, 0.08), transparent 65%),
+          var(--bg);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        opacity: 0.55;
+        background-image:
+          linear-gradient(rgba(11, 31, 28, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(11, 31, 28, 0.035) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        font-family: inherit;
+      }
+
+      code,
+      pre {
+        font-family: var(--mono);
+      }
+
+      ::selection {
+        background: rgba(20, 184, 166, 0.22);
+      }
+
+      .container {
+        width: 100%;
+        max-width: var(--max);
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* ---------- Top bar ---------- */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        border-bottom: 1px solid var(--line);
+        background: rgba(245, 248, 247, 0.78);
+        backdrop-filter: blur(16px) saturate(140%);
+        -webkit-backdrop-filter: blur(16px) saturate(140%);
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        height: 68px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        flex: none;
+        border-radius: 12px;
+        color: #fff;
+        background: linear-gradient(140deg, #0f766e 0%, #0b5f59 55%, #b45309 145%);
+        box-shadow: 0 8px 18px -8px rgba(15, 118, 110, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      }
+
+      .brand-mark svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .brand-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+        min-width: 0;
+      }
+
+      .brand-text strong {
+        font-size: 14px;
+        letter-spacing: -0.01em;
+      }
+
+      .brand-text span {
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink-2);
+      }
+
+      .nav a {
+        padding: 7px 12px;
+        border-radius: 999px;
+        transition: background 140ms ease, color 140ms ease;
+      }
+
+      .nav a:hover {
+        background: rgba(15, 118, 110, 0.08);
+        color: var(--primary-dark);
+      }
+
+      .topbar-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 38px;
+        padding: 0 16px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        background: var(--ink);
+        transition: transform 140ms ease, background 140ms ease;
+      }
+
+      .topbar-cta:hover {
+        background: #12332e;
+        transform: translateY(-1px);
+      }
+
+      .topbar-cta .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #34d399;
+        box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.2);
+      }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        padding: 64px 0 36px;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+        gap: 56px;
+        align-items: center;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--primary-dark);
+      }
+
+      .eyebrow::before {
+        content: '';
+        width: 18px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--gold);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 13px 6px 9px;
+        border: 1px solid rgba(15, 118, 110, 0.18);
+        border-radius: 999px;
+        background: rgba(204, 251, 241, 0.65);
+        color: #115e59;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .badge .pulse {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #14b8a6;
+        box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.18);
+      }
+
+      .hero h1 {
+        margin: 18px 0 16px;
+        font-size: clamp(2.3rem, 5vw, 3.85rem);
+        line-height: 1.04;
+        letter-spacing: -0.04em;
+        font-weight: 800;
+      }
+
+      .hero h1 .grad {
+        background: linear-gradient(120deg, #0f766e 0%, #0d9488 45%, #b45309 110%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .hero-lead {
+        margin: 0 0 26px;
+        max-width: 560px;
+        font-size: 16px;
+        line-height: 1.65;
+        color: var(--ink-2);
+      }
+
+      .hero-lead code {
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 13px;
+        color: var(--primary-dark);
+        background: rgba(15, 118, 110, 0.09);
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 26px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 20px;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease,
+          border-color 140ms ease;
+        white-space: nowrap;
+      }
+
+      .btn svg {
+        width: 17px;
+        height: 17px;
+        flex: none;
+      }
+
+      .btn:focus-visible,
+      .topbar-cta:focus-visible,
+      .nav a:focus-visible,
+      .copy-btn:focus-visible,
+      .swatch:focus-visible,
+      .segmented input:focus-visible + span {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+
+      .btn-primary {
+        color: #fff;
+        background: linear-gradient(135deg, #0f766e, #0b5f59);
+        box-shadow: 0 14px 28px -14px rgba(15, 118, 110, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 32px -14px rgba(15, 118, 110, 0.95);
+      }
+
+      .btn-ghost {
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.72);
+        border-color: var(--line-strong);
+      }
+
+      .btn-ghost:hover {
+        background: #fff;
+        transform: translateY(-1px);
+      }
+
+      .btn-soft {
+        color: var(--ink-2);
+        background: var(--surface-soft);
+        border-color: transparent;
+      }
+
+      .btn-soft:hover {
+        background: #e6efed;
+        color: var(--ink);
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .hero-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 10px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 11px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.6);
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink-2);
+      }
+
+      .chip svg {
+        width: 13px;
+        height: 13px;
+        color: var(--primary);
+      }
+
+      /* ---------- Hero visual ---------- */
+      .hero-visual {
+        position: relative;
+        min-height: 420px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .hero-visual::before {
+        content: '';
+        position: absolute;
+        inset: 12% 4% 8%;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(20, 184, 166, 0.26), transparent 72%);
+        filter: blur(10px);
+      }
+
+      .mock-browser {
+        position: relative;
+        width: min(100%, 480px);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: 0 40px 80px -36px rgba(11, 31, 28, 0.5), 0 4px 14px rgba(11, 31, 28, 0.06);
+        backdrop-filter: blur(16px);
+        overflow: hidden;
+        transform: rotate(-1.2deg);
+      }
+
+      .mock-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.7);
+      }
+
+      .mock-dots {
+        display: flex;
+        gap: 5px;
+      }
+
+      .mock-dots i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #dbe4e2;
+      }
+
+      .mock-dots i:nth-child(1) {
+        background: #fca5a5;
+      }
+      .mock-dots i:nth-child(2) {
+        background: #fcd34d;
+      }
+      .mock-dots i:nth-child(3) {
+        background: #6ee7b7;
+      }
+
+      .mock-url {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 8px;
+        background: var(--surface-soft);
+        font-size: 10.5px;
+        color: var(--muted);
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      .mock-url svg {
+        width: 10px;
+        height: 10px;
+        flex: none;
+        color: #10b981;
+      }
+
+      .mock-body {
+        position: relative;
+        height: 340px;
+        padding: 22px;
+        background:
+          linear-gradient(180deg, rgba(240, 253, 250, 0.8), rgba(255, 255, 255, 0.6));
+        overflow: hidden;
+      }
+
+      .mock-hero-line {
+        width: 44%;
+        height: 10px;
+        border-radius: 6px;
+        background: #0b1f1c;
+        opacity: 0.85;
+      }
+
+      .mock-sub-line {
+        width: 66%;
+        height: 7px;
+        margin-top: 9px;
+        border-radius: 6px;
+        background: rgba(100, 119, 117, 0.28);
+      }
+
+      .mock-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .mock-card {
+        height: 62px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.8);
+        padding: 10px;
+      }
+
+      .mock-card i {
+        display: block;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: rgba(15, 118, 110, 0.14);
+      }
+
+      .mock-card::after {
+        content: '';
+        display: block;
+        width: 72%;
+        height: 5px;
+        margin-top: 8px;
+        border-radius: 4px;
+        background: rgba(100, 119, 117, 0.22);
+      }
+
+      .mock-chat {
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        width: 252px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 24px 50px -18px rgba(11, 31, 28, 0.35);
+        overflow: hidden;
+      }
+
+      .mock-chat-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        color: #fff;
+        background: linear-gradient(135deg, #0f766e, #0b5f59);
+      }
+
+      .mock-avatar {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.2);
+        font-size: 9px;
+        font-weight: 800;
+      }
+
+      .mock-chat-head strong {
+        display: block;
+        font-size: 11px;
+        line-height: 1.2;
+      }
+
+      .mock-chat-head span {
+        display: block;
+        font-size: 9px;
+        opacity: 0.8;
+      }
+
+      .mock-chat-body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+        background: #f8fbfa;
+      }
+
+      .mock-bubble {
+        max-width: 88%;
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-size: 10.5px;
+        line-height: 1.45;
+      }
+
+      .mock-bubble.user {
+        align-self: flex-end;
+        color: #fff;
+        background: #0f766e;
+        border-bottom-right-radius: 4px;
+      }
+
+      .mock-bubble.bot {
+        align-self: flex-start;
+        color: var(--ink);
+        background: #eaf3f1;
+        border-bottom-left-radius: 4px;
+      }
+
+      .mock-bubble .cite {
+        display: inline-block;
+        margin-top: 5px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-size: 8.5px;
+        font-weight: 700;
+        color: #115e59;
+        background: rgba(15, 118, 110, 0.12);
+      }
+
+      .mock-launcher {
+        position: absolute;
+        right: 24px;
+        bottom: 14px;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        color: #fff;
+        background: #0f766e;
+        box-shadow: 0 12px 26px -10px rgba(15, 118, 110, 0.9);
+      }
+
+      .mock-launcher svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .float-pill {
+        position: absolute;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(10px);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink-2);
+        box-shadow: var(--shadow-float);
+        white-space: nowrap;
+      }
+
+      .float-pill svg {
+        width: 13px;
+        height: 13px;
+        color: var(--primary);
+      }
+
+      .float-pill.pill-a {
+        top: 4px;
+        left: 0;
+      }
+
+      .float-pill.pill-b {
+        bottom: 16px;
+        left: 4px;
+      }
+
+      /* ---------- Sections ---------- */
+      .section {
+        padding: 52px 0;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+
+      .section-head h2 {
+        margin: 10px 0 8px;
+        font-size: clamp(1.65rem, 3vw, 2.15rem);
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+      }
+
+      .section-head p.section-lead {
+        margin: 0;
+        max-width: 620px;
+        color: var(--muted);
+        font-size: 14.5px;
+        line-height: 1.65;
+      }
+
+      .card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        box-shadow: var(--shadow-card);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+
+      /* ---------- Playground ---------- */
+      .playground-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      .playground-grid > * {
+        min-width: 0;
+      }
+
+      .panel {
+        padding: 24px;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .panel-head h3 {
+        margin: 0 0 4px;
+        font-size: 16px;
+        letter-spacing: -0.01em;
+      }
+
+      .panel-head p {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+
+      .panel-tag {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--primary-dark);
+        background: rgba(204, 251, 241, 0.75);
+        border: 1px solid rgba(15, 118, 110, 0.14);
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 18px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+      }
+
+      .field.span-2 {
+        grid-column: 1 / -1;
+      }
+
+      .field > label,
+      .field > .field-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-2);
+        letter-spacing: 0.01em;
+      }
+
+      .field-label code,
+      .field > label code {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .input,
+      select.input {
+        width: 100%;
+        height: 42px;
+        padding: 0 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.9);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13.5px;
+        outline: none;
+        transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+      }
+
+      .input:hover {
+        border-color: rgba(15, 118, 110, 0.4);
+      }
+
+      .input:focus {
+        border-color: var(--primary);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+      }
+
+      textarea.input {
+        height: auto;
+        min-height: 92px;
+        padding: 10px 12px;
+        line-height: 1.5;
+        resize: vertical;
+      }
+
+      .input-mono {
+        font-family: var(--mono);
+        font-size: 12.5px;
+      }
+
+      .field-hint {
+        margin: 0;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .segmented {
+        display: flex;
+        gap: 3px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--surface-soft);
+      }
+
+      .segmented label {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        cursor: pointer;
+      }
+
+      .segmented input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        margin: 0;
+        cursor: pointer;
+      }
+
+      .segmented span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 32px;
+        padding: 4px 8px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        text-align: center;
+        white-space: nowrap;
+        transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+      }
+
+      .segmented input:checked + span {
+        color: var(--primary-dark);
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(11, 31, 28, 0.1);
+      }
+
+      .color-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .color-picker {
+        width: 44px;
+        height: 42px;
+        padding: 3px;
+        border: 1px solid var(--line-strong);
+        border-radius: 11px;
+        background: #fff;
+        cursor: pointer;
+      }
+
+      .color-hex {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-2);
+        min-width: 58px;
+      }
+
+      .swatches {
+        display: flex;
+        gap: 6px;
+        margin-left: auto;
+      }
+
+      .swatch {
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 0 0 1px var(--line-strong);
+        transition: transform 120ms ease, box-shadow 120ms ease;
+      }
+
+      .swatch:hover {
+        transform: scale(1.1);
+      }
+
+      .swatch[aria-pressed='true'] {
+        box-shadow: 0 0 0 2px var(--ink);
+      }
+
+      .form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 20px;
+        padding-top: 18px;
+        border-top: 1px dashed var(--line-strong);
+      }
+
+      .form-actions .btn {
+        height: 40px;
+        padding: 0 15px;
+        font-size: 13px;
+      }
+
+      .form-actions .btn-primary {
+        flex: 1 1 190px;
+      }
+
+      .form-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 14px 0 0;
+        font-size: 11.5px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .form-note svg {
+        width: 14px;
+        height: 14px;
+        margin-top: 2px;
+        flex: none;
+        color: var(--primary);
+      }
+
+      .form-note code {
+        font-size: 11px;
+        color: var(--ink-2);
+      }
+
+      /* ---------- Code panel ---------- */
+      .code-card {
+        overflow: hidden;
+      }
+
+      /* Panel kode & status mengikuti scroll form di layar desktop. */
+      @media (min-width: 1021px) and (min-height: 720px) {
+        #playground .code-card {
+          position: sticky;
+          top: 88px;
+        }
+      }
+
+      #playground .code-card pre.code-block {
+        max-height: 400px;
+      }
+
+      .code-window {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: var(--code-bg);
+      }
+
+      .code-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .code-file {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: #9db8b3;
+      }
+
+      .code-file i {
+        display: flex;
+        gap: 4px;
+      }
+
+      .code-file i b {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .code-file i b:first-child {
+        background: #f87171;
+      }
+      .code-file i b:nth-child(2) {
+        background: #fbbf24;
+      }
+      .code-file i b:nth-child(3) {
+        background: #34d399;
+      }
+
+      .copy-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding: 0 10px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.06);
+        color: #cfe0dd;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+      }
+
+      .copy-btn:hover {
+        background: rgba(255, 255, 255, 0.13);
+        color: #fff;
+      }
+
+      .copy-btn.copied {
+        color: #86efac;
+        border-color: rgba(134, 239, 172, 0.4);
+        background: rgba(34, 197, 94, 0.14);
+      }
+
+      .copy-btn svg {
+        width: 13px;
+        height: 13px;
+      }
+
+      pre.code-block {
+        margin: 0;
+        padding: 16px 18px;
+        max-height: 340px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        color: var(--code-ink);
+        font-size: 12px;
+        line-height: 1.7;
+        tab-size: 2;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+      }
+
+      pre.code-block::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+
+      pre.code-block::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 999px;
+      }
+
+      .tok-string {
+        color: #86efac;
+      }
+      .tok-keyword {
+        color: #fbbf24;
+      }
+      .tok-number {
+        color: #fca5a5;
+      }
+      .tok-prop {
+        color: #7dd3fc;
+      }
+      .tok-comment {
+        color: #7b9692;
+        font-style: italic;
+      }
+
+      .insight {
+        display: grid;
+        gap: 14px;
+        padding: 18px 20px 20px;
+      }
+
+      .status-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .status-tile {
+        min-width: 0;
+        padding: 10px 11px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .status-tile .label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      .status-value {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--ink);
+        min-width: 0;
+      }
+
+      .status-value .ellipsis {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 500;
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        flex: none;
+        border-radius: 50%;
+        background: #94a3b8;
+      }
+
+      .status-dot[data-state='online'],
+      .status-dot[data-state='open'] {
+        background: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+      }
+
+      .status-dot[data-state='offline'],
+      .status-dot[data-state='error'] {
+        background: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+      }
+
+      .status-dot[data-state='checking'] {
+        background: #f59e0b;
+        animation: blink 1s ease-in-out infinite;
+      }
+
+      @keyframes blink {
+        50% {
+          opacity: 0.35;
+        }
+      }
+
+      .activity {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(241, 246, 245, 0.7);
+        overflow: hidden;
+      }
+
+      .activity-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        border-bottom: 1px solid var(--line);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .activity-head button {
+        border: 0;
+        background: none;
+        padding: 0;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--primary-dark);
+        cursor: pointer;
+      }
+
+      .activity-head button:hover {
+        text-decoration: underline;
+      }
+
+      .activity-list {
+        list-style: none;
+        margin: 0;
+        padding: 6px 12px;
+        max-height: 118px;
+        overflow: auto;
+        font-size: 11.5px;
+        color: var(--ink-2);
+      }
+
+      .activity-list li {
+        display: flex;
+        gap: 10px;
+        padding: 5px 0;
+        border-bottom: 1px dashed rgba(15, 23, 42, 0.07);
+      }
+
+      .activity-list li:last-child {
+        border-bottom: 0;
+      }
+
+      .activity-time {
+        flex: none;
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--muted);
+        padding-top: 1px;
+      }
+
+      .activity-list li.empty {
+        color: var(--muted);
+        font-style: italic;
+      }
+
+      .callout {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 11px 12px;
+        border: 1px solid rgba(217, 119, 6, 0.22);
+        border-radius: 12px;
+        background: rgba(254, 243, 199, 0.55);
+        font-size: 11.5px;
+        line-height: 1.55;
+        color: #854d0e;
+      }
+
+      .callout svg {
+        width: 15px;
+        height: 15px;
+        flex: none;
+        margin-top: 1px;
+      }
+
+      .callout code {
+        font-size: 10.5px;
+        padding: 1px 4px;
+        border-radius: 4px;
+        background: rgba(217, 119, 6, 0.12);
+      }
+
+      /* ---------- Integration cards ---------- */
+      .integration-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .integration-card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      .integration-body {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 20px 20px 16px;
+        flex: 1;
+      }
+
+      .integration-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .icon-tile {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        flex: none;
+        border-radius: 11px;
+        color: var(--primary-dark);
+        background: linear-gradient(145deg, rgba(204, 251, 241, 0.95), rgba(153, 246, 228, 0.65));
+        border: 1px solid rgba(15, 118, 110, 0.14);
+      }
+
+      .icon-tile svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .icon-tile.gold {
+        color: #92400e;
+        background: linear-gradient(145deg, #fef3c7, #fde68a);
+        border-color: rgba(217, 119, 6, 0.16);
+      }
+
+      .icon-tile.blue {
+        color: #1d4ed8;
+        background: linear-gradient(145deg, #dbeafe, #bfdbfe);
+        border-color: rgba(37, 99, 235, 0.14);
+      }
+
+      .icon-tile.violet {
+        color: #6d28d9;
+        background: linear-gradient(145deg, #ede9fe, #ddd6fe);
+        border-color: rgba(124, 58, 237, 0.14);
+      }
+
+      .step-no {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .integration-body h3 {
+        margin: 0;
+        font-size: 15.5px;
+        letter-spacing: -0.01em;
+      }
+
+      .integration-body p {
+        margin: 0;
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+
+      .integration-card .code-window {
+        margin-top: auto;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 0;
+      }
+
+      .integration-card pre.code-block {
+        max-height: 264px;
+        font-size: 11px;
+        line-height: 1.65;
+        padding: 14px 16px;
+      }
+
+      .integration-foot {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        background: rgba(255, 255, 255, 0.025);
+        font-size: 10.5px;
+        color: #90aaa5;
+      }
+
+      .integration-foot code {
+        color: #cfe0dd;
+        font-size: 10.5px;
+      }
+
+      /* ---------- Features ---------- */
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .feature-card {
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.66);
+        transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 18px 34px -26px rgba(11, 31, 28, 0.4);
+      }
+
+      .feature-card .icon-tile {
+        margin-bottom: 12px;
+      }
+
+      .feature-card h3 {
+        margin: 0 0 5px;
+        font-size: 13.5px;
+        letter-spacing: -0.01em;
+      }
+
+      .feature-card p {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.58;
+        color: var(--muted);
+      }
+
+      /* ---------- Reference ---------- */
+      .reference-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.8fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      .reference-grid > * {
+        min-width: 0;
+      }
+
+      .table-wrap {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        box-shadow: var(--shadow-card);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+
+      table.config-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        font-size: 12px;
+      }
+
+      .config-table th:nth-child(1) {
+        width: 23%;
+      }
+
+      .config-table th:nth-child(2) {
+        width: 16%;
+      }
+
+      .config-table th:nth-child(3) {
+        width: 25%;
+      }
+
+      .config-table th:nth-child(4) {
+        width: 36%;
+      }
+
+      .config-table th {
+        padding: 12px;
+        text-align: left;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--muted);
+        background: rgba(241, 246, 245, 0.96);
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+
+      .config-table td {
+        padding: 11px 12px;
+        vertical-align: top;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+        color: var(--ink-2);
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+      }
+
+      .config-table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .config-table tbody tr:hover td {
+        background: rgba(204, 251, 241, 0.22);
+      }
+
+      .config-table code {
+        font-size: 11px;
+        padding: 2px 6px;
+        border-radius: 6px;
+        color: var(--primary-dark);
+        background: rgba(15, 118, 110, 0.08);
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .config-table td:first-child code {
+        white-space: nowrap;
+      }
+
+      .config-table .type {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        color: #7c4a03;
+        overflow-wrap: anywhere;
+      }
+
+      .side-stack {
+        display: grid;
+        gap: 14px;
+      }
+
+      .mini-card {
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .mini-card h3 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 12px;
+        font-size: 13px;
+      }
+
+      .mini-card h3 span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 999px;
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--primary-dark);
+        background: rgba(204, 251, 241, 0.8);
+      }
+
+      .api-list {
+        display: grid;
+        gap: 7px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .api-list li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 9px;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .api-list li > span:not(.pill) {
+        min-width: 0;
+      }
+
+      .api-list code {
+        flex: none;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .api-list .pill {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 5px;
+        background: rgba(241, 246, 245, 0.95);
+        border: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--ink-2);
+        white-space: nowrap;
+      }
+
+      /* ---------- Footer ---------- */
+      .footer {
+        margin-top: 36px;
+        border-top: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.45);
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 26px 0 94px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .footer-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .footer-brand .brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+      }
+
+      .footer-brand .brand-mark svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      .footer-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+      }
+
+      .footer-meta code {
+        font-size: 10.5px;
+        color: var(--ink-2);
+      }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 1020px) {
+        .hero-grid {
+          grid-template-columns: 1fr;
+          gap: 36px;
+        }
+
+        .hero-visual {
+          min-height: 390px;
+        }
+
+        .playground-grid,
+        .reference-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .playground-grid > *,
+        .integration-grid > *,
+        .reference-grid > * {
+          min-width: 0;
+        }
+
+        .table-wrap {
+          max-width: 100%;
+        }
+
+        .integration-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .features-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      /* Tabel referensi jadi kartu bertumpuk di layar sempit agar tidak terpotong. */
+      @media (max-width: 680px) {
+        .config-table,
+        .config-table tbody,
+        .config-table tr,
+        .config-table td {
+          display: block;
+          width: 100%;
+        }
+
+        .config-table thead {
+          display: none;
+        }
+
+        .config-table tbody tr {
+          padding: 12px 14px;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .config-table tbody tr:last-child {
+          border-bottom: 0;
+        }
+
+        .config-table td {
+          display: block;
+          padding: 4px 0;
+          border: 0;
+        }
+
+        .config-table td::before {
+          content: '';
+          display: block;
+          margin-bottom: 2px;
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.07em;
+          text-transform: uppercase;
+          color: var(--muted);
+        }
+
+        .config-table td:nth-child(1)::before {
+          content: 'Opsi';
+        }
+
+        .config-table td:nth-child(2)::before {
+          content: 'Tipe';
+        }
+
+        .config-table td:nth-child(3)::before {
+          content: 'Default';
+        }
+
+        .config-table td:nth-child(4)::before {
+          content: 'Keterangan';
+        }
+      }
+
+      @media (max-width: 820px) {
+        .nav {
+          display: none;
+        }
+
+        .section {
+          padding: 40px 0;
+        }
+
+        .section-head {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+        }
+
+        .integration-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .features-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .status-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .container {
+          padding: 0 16px;
+        }
+
+        .topbar-inner {
+          height: 60px;
+        }
+
+        .topbar-cta {
+          padding: 0 12px;
+          font-size: 12px;
+        }
+
+        .hero {
+          padding: 40px 0 24px;
+        }
+
+        .hero h1 {
+          font-size: 2.15rem;
+        }
+
+        .hero-visual {
+          min-height: 330px;
+        }
+
+        .mock-body {
+          height: 280px;
+          padding: 16px;
+        }
+
+        .mock-chat {
+          width: 210px;
+          right: 10px;
+          bottom: 10px;
+        }
+
+        .mock-cards {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .mock-card:nth-child(3) {
+          display: none;
+        }
+
+        .float-pill {
+          font-size: 10px;
+          padding: 6px 10px;
+        }
+
+        .float-pill.pill-b {
+          bottom: 4px;
+        }
+
+        .panel {
+          padding: 18px;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .features-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .form-actions .btn {
+          flex: 1 1 auto;
+        }
+
+        .footer-inner {
+          padding-bottom: 104px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="#top" aria-label="Core Emas RAG Widget SDK">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>Core Emas</strong>
+            <span>RAG Widget SDK · v0.1.0</span>
+          </span>
+        </a>
+
+        <nav class="nav" aria-label="Navigasi halaman">
+          <a href="#playground">Playground</a>
+          <a href="#integrasi">Integrasi</a>
+          <a href="#fitur">Fitur</a>
+          <a href="#referensi">Referensi</a>
+        </nav>
+
+        <a class="topbar-cta" href="#playground" data-open-widget>
+          <span class="dot" aria-hidden="true"></span>
+          Buka Chat
+        </a>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- ================= Hero ================= -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <span class="badge"><span class="pulse" aria-hidden="true"></span>Core Emas · RAG Widget SDK</span>
+            <h1>Widget chat untuk <span class="grad">portal Core Emas.</span></h1>
+            <p class="hero-lead">
+              Pasang asisten RAG Mint Service ala Intercom/Crisp — cukup satu tag
+              <code>&lt;script&gt;</code>, <code>npm install</code>, Web Component, atau komponen React.
+              Terhubung langsung ke <code>POST /api/v1/rag/mint/chat</code> lengkap dengan sitasi dan
+              indikator keyakinan jawaban.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#playground">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                Coba di Playground
+              </a>
+              <a class="btn btn-ghost" href="#integrasi">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+                Lihat Cara Integrasi
+              </a>
+            </div>
+            <div class="hero-chips">
+              <span class="chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                Shadow DOM terisolasi
+              </span>
+              <span class="chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                Tanpa dependency runtime
+              </span>
+              <span class="chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                ESM · CJS · IIFE · React
+              </span>
+              <span class="chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                Session persisten
+              </span>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <span class="float-pill pill-a">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>
+              &lt;core-emas-chat&gt;
+            </span>
+
+            <div class="mock-browser">
+              <div class="mock-bar">
+                <span class="mock-dots"><i></i><i></i><i></i></span>
+                <span class="mock-url">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                  portal.internal.coreemas.co.id
+                </span>
+              </div>
+              <div class="mock-body">
+                <div class="mock-hero-line"></div>
+                <div class="mock-sub-line"></div>
+                <div class="mock-cards">
+                  <div class="mock-card"><i></i></div>
+                  <div class="mock-card"><i></i></div>
+                  <div class="mock-card"><i></i></div>
+                </div>
+                <div class="mock-chat">
+                  <div class="mock-chat-head">
+                    <span class="mock-avatar">CE</span>
+                    <div>
+                      <strong>Core Emas Assistant</strong>
+                      <span>Asisten dokumentasi Mint Service</span>
+                    </div>
+                  </div>
+                  <div class="mock-chat-body">
+                    <div class="mock-bubble user">Apa itu handover?</div>
+                    <div class="mock-bubble bot">
+                      Proses penyerahan emas fisik dengan verifikasi OTP dan dokumen BAST.
+                      <br /><span class="cite">GROUNDED · 3 sumber</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="mock-launcher">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>
+                </span>
+              </div>
+            </div>
+
+            <span class="float-pill pill-b">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+              Shadow DOM · themeable
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Playground ================= -->
+      <section class="section" id="playground">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Live Playground</p>
+              <h2>Atur tampilan, langsung lihat hasilnya.</h2>
+              <p class="section-lead">
+                Ubah konfigurasi di panel kiri lalu klik <strong>Apply &amp; Buka Chat</strong>. Widget
+                asli akan di-mount ulang dengan pengaturan baru, dan contoh kode di kanan ikut
+                menyesuaikan.
+              </p>
+            </div>
+          </div>
+
+          <div class="playground-grid">
+            <!-- Config form -->
+            <div class="card panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Konfigurasi Widget</h3>
+                  <p>Nilai di bawah dipetakan langsung ke opsi <code>WidgetConfig</code>.</p>
+                </div>
+                <span class="panel-tag">WidgetConfig</span>
+              </div>
+
+              <div class="form-grid">
+                <div class="field span-2">
+                  <label for="apiBaseUrl">API Base URL <code>apiBaseUrl</code></label>
+                  <input
+                    class="input input-mono"
+                    id="apiBaseUrl"
+                    type="url"
+                    value="http://127.0.0.1:8100"
+                    placeholder="http://127.0.0.1:8100"
+                    spellcheck="false"
+                    autocomplete="off"
+                  />
+                  <p class="field-hint">
+                    Alamat server FastAPI RAG. Kosongkan untuk memakai origin halaman saat ini.
+                  </p>
+                </div>
+
+                <div class="field span-2">
+                  <span class="field-label">Filter Modul <code>moduleFilter</code></span>
+                  <div class="segmented" role="radiogroup" aria-label="Filter modul">
+                    <label>
+                      <input type="radio" name="moduleFilter" value="" checked />
+                      <span>Semua modul</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="moduleFilter" value="branch" />
+                      <span>Branch</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="moduleFilter" value="handover" />
+                      <span>Handover</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="field span-2">
+                  <label for="suggestedQuestions">Pertanyaan Cepat <code>suggestedQuestions</code></label>
+                  <textarea
+                    class="input"
+                    id="suggestedQuestions"
+                    rows="4"
+                    placeholder="Satu pertanyaan per baris (kosongkan untuk default sesuai modul)"
+                    spellcheck="false"
+                  >Endpoint apa saja yang tersedia di BranchController?
+Bagaimana cara membuat branch draft?
+Bagaimana cara generate OTP untuk handover?
+Bagaimana cara membuat draft handover?</textarea>
+                  <p class="field-hint">
+                    Tampil di bawah pesan sambutan dan langsung terkirim saat diklik. Satu baris satu
+                    pertanyaan (maks. 6). Kosongkan untuk memakai default sesuai filter modul.
+                  </p>
+                </div>
+
+                <div class="field">
+                  <span class="field-label">Posisi <code>position</code></span>
+                  <div class="segmented" role="radiogroup" aria-label="Posisi widget">
+                    <label>
+                      <input type="radio" name="position" value="bottom-right" checked />
+                      <span>Kanan bawah</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="position" value="bottom-left" />
+                      <span>Kiri bawah</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <span class="field-label">Tema <code>theme</code></span>
+                  <div class="segmented" role="radiogroup" aria-label="Tema widget">
+                    <label>
+                      <input type="radio" name="theme" value="light" checked />
+                      <span>Light</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="theme" value="dark" />
+                      <span>Dark</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="theme" value="auto" />
+                      <span>Auto</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="field span-2">
+                  <span class="field-label">Warna Utama <code>primaryColor</code></span>
+                  <div class="color-row">
+                    <input class="color-picker" id="primaryColor" type="color" value="#0f766e" aria-label="Warna utama" />
+                    <span class="color-hex" id="colorHex">#0f766e</span>
+                    <div class="swatches" aria-label="Preset warna">
+                      <button class="swatch" type="button" data-color="#0f766e" aria-label="Teal" aria-pressed="true" style="background:#0f766e"></button>
+                      <button class="swatch" type="button" data-color="#b45309" aria-label="Emas" aria-pressed="false" style="background:#b45309"></button>
+                      <button class="swatch" type="button" data-color="#1d4ed8" aria-label="Biru" aria-pressed="false" style="background:#1d4ed8"></button>
+                      <button class="swatch" type="button" data-color="#7c3aed" aria-label="Violet" aria-pressed="false" style="background:#7c3aed"></button>
+                      <button class="swatch" type="button" data-color="#be123c" aria-label="Rose" aria-pressed="false" style="background:#be123c"></button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="title">Judul Panel <code>title</code></label>
+                  <input class="input" id="title" type="text" value="Core Emas Assistant" autocomplete="off" />
+                </div>
+
+                <div class="field">
+                  <label for="userId">User ID <code>userId</code></label>
+                  <input class="input" id="userId" type="text" value="demo-user" autocomplete="off" />
+                  <p class="field-hint">Dipakai untuk audit log di server RAG.</p>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn-primary" id="apply" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  </svg>
+                  Apply &amp; Buka Chat
+                </button>
+                <button class="btn btn-soft" id="open" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" /><polyline points="12 5 19 12 12 19" />
+                  </svg>
+                  Buka
+                </button>
+                <button class="btn btn-soft" id="close" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                  Tutup
+                </button>
+                <button class="btn btn-soft" id="reset" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="1 4 1 10 7 10" /><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                  </svg>
+                  Reset chat
+                </button>
+              </div>
+
+              <p class="form-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" />
+                </svg>
+                <span>
+                  Pastikan API RAG berjalan di <code>apiBaseUrl</code> dan CORS mengizinkan origin
+                  halaman ini. Di backend, atur lewat env <code>CORS_ORIGINS</code>.
+                </span>
+              </p>
+            </div>
+
+            <!-- Live code + status -->
+            <div class="card code-card">
+              <div class="code-window">
+                <div class="code-top">
+                  <span class="code-file"><i><b></b><b></b><b></b></i>embed.js</span>
+                  <button class="copy-btn" type="button" data-copy="codePreview" aria-label="Salin kode konfigurasi">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="code-block" aria-label="Kode konfigurasi widget"><code id="codePreview"></code></pre>
+              </div>
+
+              <div class="insight">
+                <div class="status-grid">
+                  <div class="status-tile">
+                    <span class="label">API</span>
+                    <span class="status-value">
+                      <i class="status-dot" id="apiStatusDot" data-state="checking"></i>
+                      <span id="apiStatusText">Mengecek...</span>
+                    </span>
+                  </div>
+                  <div class="status-tile">
+                    <span class="label">Panel</span>
+                    <span class="status-value">
+                      <i class="status-dot" id="panelStateDot" data-state="closed"></i>
+                      <span id="panelStateText">Tertutup</span>
+                    </span>
+                  </div>
+                  <div class="status-tile">
+                    <span class="label">Session</span>
+                    <span class="status-value">
+                      <span class="ellipsis" id="sessionValue">—</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="activity">
+                  <div class="activity-head">
+                    <span>Aktivitas Widget</span>
+                    <button type="button" id="clearActivity">Bersihkan</button>
+                  </div>
+                  <ul class="activity-list" id="activityList" aria-live="polite">
+                    <li class="empty">Belum ada aktivitas.</li>
+                  </ul>
+                </div>
+
+                <div class="callout" id="apiCallout" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                  <span>
+                    API belum merespons di alamat ini. Jalankan <code>./ragctl up</code> atau periksa
+                    kembali <code>apiBaseUrl</code>.
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Integration ================= -->
+      <section class="section" id="integrasi">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Cara Integrasi</p>
+              <h2>Tiga cara memasang widget.</h2>
+              <p class="section-lead">
+                Pilih sesuai stack portal kamu. Cuplikan kode di bawah otomatis mengikuti konfigurasi
+                terakhir di playground — klik ikon <strong>Copy</strong> untuk menyalin.
+              </p>
+            </div>
+          </div>
+
+          <div class="integration-grid">
+            <article class="card integration-card">
+              <div class="integration-body">
+                <div class="integration-top">
+                  <span class="icon-tile" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><polyline points="3.27 6.96 12 12.01 20.73 6.96" /><line x1="12" y1="22.08" x2="12" y2="12" /></svg>
+                  </span>
+                  <span class="step-no">01 · NPM</span>
+                </div>
+                <h3>Install via npm / bundler</h3>
+                <p>Cocok untuk portal React/Vue/Vite. Tersedia ESM, CJS, dan deklarasi TypeScript.</p>
+              </div>
+              <div class="code-window">
+                <div class="code-top">
+                  <span class="code-file"><i><b></b><b></b><b></b></i>app.ts</span>
+                  <button class="copy-btn" type="button" data-copy="snippetNpm" aria-label="Salin contoh npm">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="code-block"><code id="snippetNpm"></code></pre>
+                <div class="integration-foot">Registry internal: <code>@core-emas:registry=...</code></div>
+              </div>
+            </article>
+
+            <article class="card integration-card">
+              <div class="integration-body">
+                <div class="integration-top">
+                  <span class="icon-tile gold" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>
+                  </span>
+                  <span class="step-no">02 · SCRIPT</span>
+                </div>
+                <h3>Script embed ala Intercom</h3>
+                <p>Tanpa build step. Tempel satu tag <code>&lt;script&gt;</code> di halaman mana pun, widget auto-mount.</p>
+              </div>
+              <div class="code-window">
+                <div class="code-top">
+                  <span class="code-file"><i><b></b><b></b><b></b></i>index.html</span>
+                  <button class="copy-btn" type="button" data-copy="snippetScript" aria-label="Salin contoh script embed">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="code-block"><code id="snippetScript"></code></pre>
+                <div class="integration-foot">Global API: <code>CoreEmasWidget.open()</code> · <code>.identify()</code></div>
+              </div>
+            </article>
+
+            <article class="card integration-card">
+              <div class="integration-body">
+                <div class="integration-top">
+                  <span class="icon-tile blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /><path d="M2 12a15.3 15.3 0 0 1 10-4 15.3 15.3 0 0 1 10 4 15.3 15.3 0 0 1-10 4 15.3 15.3 0 0 1-10-4z" /></svg>
+                  </span>
+                  <span class="step-no">03 · REACT</span>
+                </div>
+                <h3>Komponen React</h3>
+                <p>Import <code>CoreEmasChat</code> dari subpath <code>/react</code>. Kontrol panel lewat prop <code>open</code>.</p>
+              </div>
+              <div class="code-window">
+                <div class="code-top">
+                  <span class="code-file"><i><b></b><b></b><b></b></i>App.tsx</span>
+                  <button class="copy-btn" type="button" data-copy="snippetReact" aria-label="Salin contoh React">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="code-block"><code id="snippetReact"></code></pre>
+                <div class="integration-foot">Peer dependency: <code>react &gt;= 17</code></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Features ================= -->
+      <section class="section" id="fitur">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Fitur</p>
+              <h2>Semua yang dibutuhkan widget chat internal.</h2>
+              <p class="section-lead">
+                Ringan, tanpa framework untuk runtime inti, dan tetap fleksibel untuk diintegrasikan
+                dengan portal yang sudah ada.
+              </p>
+            </div>
+          </div>
+
+          <div class="features-grid">
+            <div class="feature-card">
+              <span class="icon-tile gold" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+              </span>
+              <h3>Embed satu script</h3>
+              <p>Auto-mount saat DOM siap, konfigurasi lewat <code>window.CoreEmasWidgetConfig</code> atau atribut <code>data-*</code>.</p>
+            </div>
+            <div class="feature-card">
+              <span class="icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="3" y1="9" x2="21" y2="9" /></svg>
+              </span>
+              <h3>Web Component</h3>
+              <p>Elemen <code>&lt;core-emas-chat&gt;</code> dengan Shadow DOM sehingga CSS portal tidak bentrok.</p>
+            </div>
+            <div class="feature-card">
+              <span class="icon-tile blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>
+              </span>
+              <h3>React wrapper</h3>
+              <p>Komponen <code>CoreEmasChat</code> dengan props yang sama seperti <code>WidgetConfig</code>.</p>
+            </div>
+            <div class="feature-card">
+              <span class="icon-tile violet" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5" /><circle cx="17.5" cy="10.5" r="2.5" /><circle cx="8.5" cy="7.5" r="2.5" /><circle cx="6.5" cy="12.5" r="2.5" /><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-5.5-4.5-9.6-10-9.6z" /></svg>
+              </span>
+              <h3>Tema &amp; posisi</h3>
+              <p>Mode <code>light</code>, <code>dark</code>, atau <code>auto</code>; posisi kiri/kanan bawah; warna utama bebas.</p>
+            </div>
+            <div class="feature-card">
+              <span class="icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+              </span>
+              <h3>Session persisten</h3>
+              <p>ID percakapan disimpan di <code>localStorage</code> per <code>serviceCode</code>, bisa juga di-set manual.</p>
+            </div>
+            <div class="feature-card">
+              <span class="icon-tile gold" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+              </span>
+              <h3>Citations &amp; confidence</h3>
+              <p>Menampilkan daftar sumber beserta skor dan badge <code>GROUNDED</code>, <code>PARTIAL</code>, atau <code>NOT_FOUND</code>.</p>
+            </div>
+            <div class="feature-card">
+              <span class="icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2" /><polygon points="16 8 20 8 23 11 23 16 16 16 16 8" /><circle cx="5.5" cy="18.5" r="2.5" /><circle cx="18.5" cy="18.5" r="2.5" /></svg>
+              </span>
+              <h3>HTTP client mandiri</h3>
+              <p>Pakai <code>fetch</code> native dengan timeout, pembatalan request, dan pesan error yang jelas.</p>
+            </div>
+            <div class="feature-card">
+              <span class="icon-tile violet" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
+              </span>
+              <h3>Event &amp; callback</h3>
+              <p>Hook <code>onOpen</code>, <code>onClose</code>, <code>onMessage</code>, <code>onError</code> plus CustomEvent <code>core-emas:*</code>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Reference ================= -->
+      <section class="section" id="referensi">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Referensi</p>
+              <h2>Opsi <code>WidgetConfig</code> lengkap.</h2>
+              <p class="section-lead">
+                Semua opsi bisa diberikan lewat <code>mountWidget({...})</code>, props React, Atribut
+                <code>data-*</code> di script embed, atau <code>window.CoreEmasWidgetConfig</code>.
+              </p>
+            </div>
+          </div>
+
+          <div class="reference-grid">
+            <div class="table-wrap">
+              <table class="config-table">
+                  <thead>
+                    <tr>
+                      <th>Opsi</th>
+                      <th>Tipe</th>
+                      <th>Default</th>
+                      <th>Keterangan</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>apiBaseUrl</code></td><td class="type">string</td><td><code>''</code></td><td>Base URL API RAG tanpa trailing slash; kosong = origin halaman.</td></tr>
+                    <tr><td><code>endpoint</code></td><td class="type">string</td><td><code>/api/v1/rag/mint/chat</code></td><td>Path endpoint chat.</td></tr>
+                    <tr><td><code>healthEndpoint</code></td><td class="type">string</td><td><code>/health</code></td><td>Path health check.</td></tr>
+                    <tr><td><code>serviceCode</code></td><td class="type">string</td><td><code>mint-service</code></td><td>Key session &amp; identitas service.</td></tr>
+                    <tr><td><code>moduleFilter</code></td><td class="type">string | null</td><td><code>null</code></td><td><code>branch</code>, <code>handover</code>, atau <code>null</code> untuk semua modul.</td></tr>
+                    <tr><td><code>userId</code></td><td class="type">string</td><td><code>widget-user</code></td><td>User ID untuk audit log server.</td></tr>
+                    <tr><td><code>sessionId</code></td><td class="type">string</td><td>otomatis</td><td>Session tetap; jika kosong dibuat dan disimpan sesuai <code>persistSession</code>.</td></tr>
+                    <tr><td><code>persistSession</code></td><td class="type">boolean</td><td><code>true</code></td><td>Simpan session ID di localStorage.</td></tr>
+                    <tr><td><code>title</code></td><td class="type">string</td><td><code>Core Emas Assistant</code></td><td>Judul panel chat.</td></tr>
+                    <tr><td><code>subtitle</code></td><td class="type">string</td><td><code>Asisten dokumentasi Mint Service</code></td><td>Subjudul di bawah judul panel.</td></tr>
+                    <tr><td><code>welcomeMessage</code></td><td class="type">string</td><td>salam pembuka</td><td>Pesan awal asisten saat percakapan kosong.</td></tr>
+                    <tr><td><code>suggestedQuestions</code></td><td class="type">string[]</td><td>sesuai modul</td><td>Pertanyaan cepat di bawah pesan sambutan; klik untuk langsung mengirim. Maks. 6, default mengikuti <code>moduleFilter</code>.</td></tr>
+                    <tr><td><code>showSuggestions</code></td><td class="type">boolean</td><td><code>true</code></td><td>Tampilkan atau sembunyikan daftar pertanyaan cepat.</td></tr>
+                    <tr><td><code>placeholder</code></td><td class="type">string</td><td><code>Tulis pertanyaan...</code></td><td>Placeholder input pesan.</td></tr>
+                    <tr><td><code>launcherLabel</code></td><td class="type">string</td><td><code>Buka chat Core Emas Assistant</code></td><td>aria-label &amp; tooltip tombol launcher.</td></tr>
+                    <tr><td><code>position</code></td><td class="type">bottom-right | bottom-left</td><td><code>bottom-right</code></td><td>Posisi launcher dan panel.</td></tr>
+                    <tr><td><code>primaryColor</code></td><td class="type">string</td><td><code>#0f766e</code></td><td>Warna utama (CSS color).</td></tr>
+                    <tr><td><code>theme</code></td><td class="type">light | dark | auto</td><td><code>light</code></td><td>Tema panel; <code>auto</code> mengikuti preferensi sistem.</td></tr>
+                    <tr><td><code>zIndex</code></td><td class="type">number</td><td><code>2147483000</code></td><td>z-index host widget.</td></tr>
+                    <tr><td><code>width</code> / <code>height</code></td><td class="type">number</td><td><code>380</code> / <code>560</code></td><td>Ukuran panel (px), responsif di layar kecil.</td></tr>
+                    <tr><td><code>openByDefault</code></td><td class="type">boolean</td><td><code>false</code></td><td>Langsung buka panel setelah mount.</td></tr>
+                    <tr><td><code>showCitations</code></td><td class="type">boolean</td><td><code>true</code></td><td>Tampilkan daftar sumber di bawah jawaban asisten.</td></tr>
+                    <tr><td><code>requestTimeoutMs</code></td><td class="type">number</td><td><code>120000</code></td><td>Batas waktu request chat (default 2 menit karena respons RAG memanggil LLM).</td></tr>
+                    <tr><td><code>headers</code></td><td class="type">Record&lt;string,string&gt;</td><td><code>{}</code></td><td>Header tambahan, mis. <code>Authorization</code>.</td></tr>
+                    <tr><td><code>autoMount</code></td><td class="type">boolean</td><td><code>true</code></td><td>Auto-mount pada mode script embed.</td></tr>
+                    <tr><td><code>onOpen</code> / <code>onClose</code></td><td class="type">() =&gt; void</td><td>—</td><td>Callback saat panel dibuka/ditutup.</td></tr>
+                    <tr><td><code>onMessage</code></td><td class="type">(msg) =&gt; void</td><td>—</td><td>Callback untuk setiap pesan pengguna/asisten.</td></tr>
+                    <tr><td><code>onError</code></td><td class="type">(err) =&gt; void</td><td>—</td><td>Callback ketika request gagal.</td></tr>
+                  </tbody>
+                </table>
+            </div>
+
+            <div class="side-stack">
+              <div class="mini-card">
+                <h3>Controller API <span>9</span></h3>
+                <ul class="api-list">
+                  <li><code>mountWidget(opts)</code><span>mount widget, mengembalikan controller</span></li>
+                  <li><code>controller.open()</code><span>buka panel chat</span></li>
+                  <li><code>controller.close()</code><span>tutup panel chat</span></li>
+                  <li><code>controller.toggle()</code><span>toggle buka/tutup</span></li>
+                  <li><code>controller.reset()</code><span>hapus percakapan &amp; buat session baru</span></li>
+                  <li><code>controller.identify(id)</code><span>set <code>userId</code> untuk audit</span></li>
+                  <li><code>controller.sendMessage(t)</code><span>kirim pertanyaan dari kode</span></li>
+                  <li><code>controller.setConfig(p)</code><span>ubah konfigurasi saat runtime</span></li>
+                  <li><code>controller.destroy()</code><span>lepas widget dari DOM</span></li>
+                </ul>
+              </div>
+
+              <div class="mini-card">
+                <h3>Event DOM <span>5</span></h3>
+                <ul class="api-list">
+                  <li><span class="pill">core-emas:open</span><span>panel dibuka</span></li>
+                  <li><span class="pill">core-emas:close</span><span>panel ditutup</span></li>
+                  <li><span class="pill">core-emas:reset</span><span>percakapan direset</span></li>
+                  <li><span class="pill">core-emas:message</span><span><code>detail</code> berisi <code>ChatMessage</code></span></li>
+                  <li><span class="pill">core-emas:error</span><span><code>detail</code> berisi <code>Error</code></span></li>
+                </ul>
+              </div>
+
+              <div class="mini-card">
+                <h3>Global Script <span>JS</span></h3>
+                <ul class="api-list">
+                  <li><span class="pill">window.CoreEmasWidget</span><span><code>mount</code>, <code>open</code>, <code>close</code>, <code>toggle</code>, <code>reset</code>, <code>identify</code>, <code>destroy</code>, <code>version</code></span></li>
+                  <li><span class="pill">window.CoreEmasWidgetConfig</span><span>objek konfigurasi global sebelum bundle dimuat</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>
+          </span>
+          <span>Core Emas RAG Widget SDK · Demo &amp; Playground</span>
+        </div>
+        <div class="footer-meta">
+          <span>Bundle: <code>../dist/core-emas-widget.iife.js</code></span>
+          <span>API default: <code>http://127.0.0.1:8100</code></span>
+          <span>Docs: <code>widget/README.md</code></span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      window.CoreEmasWidgetConfig = {
+        autoMount: false,
+      };
+    </script>
+    <script src="../dist/core-emas-widget.iife.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var widget = window.CoreEmasWidget;
+
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+
+        var ui = {
+          apiBaseUrl: $('apiBaseUrl'),
+          title: $('title'),
+          userId: $('userId'),
+          suggestedQuestions: $('suggestedQuestions'),
+          primaryColor: $('primaryColor'),
+          colorHex: $('colorHex'),
+          codePreview: $('codePreview'),
+          snippetNpm: $('snippetNpm'),
+          snippetScript: $('snippetScript'),
+          snippetReact: $('snippetReact'),
+          apiStatusDot: $('apiStatusDot'),
+          apiStatusText: $('apiStatusText'),
+          apiCallout: $('apiCallout'),
+          panelStateDot: $('panelStateDot'),
+          panelStateText: $('panelStateText'),
+          sessionValue: $('sessionValue'),
+          activityList: $('activityList'),
+          clearActivity: $('clearActivity'),
+        };
+
+        var controller = null;
+        var activityEmpty = true;
+        var apiCheckSeq = 0;
+
+        // ---------------------------------------------------------------------
+        // Config helpers
+        // ---------------------------------------------------------------------
+
+        function radioValue(name) {
+          var checked = document.querySelector('input[name="' + name + '"]:checked');
+          return checked ? checked.value : '';
+        }
+
+        function readSuggestedQuestions() {
+          var text = ui.suggestedQuestions ? ui.suggestedQuestions.value : '';
+          var lines = text.split(/\r?\n/).map(function (line) {
+            return line.trim();
+          }).filter(Boolean);
+          return lines.length ? lines : undefined;
+        }
+
+        function readConfig() {
+          var base = ui.apiBaseUrl.value.trim().replace(/\/+$/, '');
+          var moduleFilter = radioValue('moduleFilter');
+          var cfg = {
+            apiBaseUrl: base,
+            moduleFilter: moduleFilter === '' ? null : moduleFilter,
+            position: radioValue('position') || 'bottom-right',
+            theme: radioValue('theme') || 'light',
+            primaryColor: (ui.primaryColor.value || '#0f766e').toLowerCase(),
+            title: ui.title.value.trim() || 'Core Emas Assistant',
+            userId: ui.userId.value.trim() || 'demo-user',
+          };
+          var suggested = readSuggestedQuestions();
+          if (suggested) cfg.suggestedQuestions = suggested;
+          return cfg;
+        }
+
+        function jsValue(value) {
+          if (value === null) return 'null';
+          if (Array.isArray(value)) {
+            return '[' + value.map(jsValue).join(', ') + ']';
+          }
+          if (typeof value === 'string') {
+            return "'" + value.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+          }
+          return String(value);
+        }
+
+        function configLines(cfg, indent) {
+          var keys = ['apiBaseUrl', 'moduleFilter', 'position', 'theme', 'primaryColor', 'title', 'userId'];
+          if (cfg.suggestedQuestions && cfg.suggestedQuestions.length) keys.push('suggestedQuestions');
+          return keys
+            .map(function (key) {
+              var value = cfg[key];
+              if (Array.isArray(value)) {
+                return (
+                  indent +
+                  key +
+                  ': [\n' +
+                  value
+                    .map(function (item) {
+                      return indent + '  ' + jsValue(item) + ',';
+                    })
+                    .join('\n') +
+                  '\n' +
+                  indent +
+                  '],'
+                );
+              }
+              return indent + key + ': ' + jsValue(value) + ',';
+            })
+            .join('\n');
+        }
+
+        function buildSnippets(cfg) {
+          var live = [
+            'window.CoreEmasWidget.mount({',
+            configLines(cfg, '  '),
+            '}).open();',
+          ].join('\n');
+
+          var npm = [
+            '# 1) install dari registry internal',
+            'npm install @core-emas/rag-widget',
+            '',
+            '# 2) app.ts',
+            'import { mountWidget } from',
+            "  '@core-emas/rag-widget';",
+            '',
+            'mountWidget({',
+            configLines(cfg, '  '),
+            '}).open();',
+          ].join('\n');
+
+          var script = [
+            '<script>',
+            '  window.CoreEmasWidgetConfig = {',
+            configLines(cfg, '    ').replace(/,$/, ''),
+            '  };',
+            '<\/script>',
+            '<script',
+            '  src="/core-emas-widget.iife.js"',
+            '  async',
+            '><\/script>',
+          ].join('\n');
+
+          var reactProps = [
+            'apiBaseUrl="' + cfg.apiBaseUrl + '"',
+            cfg.moduleFilter ? 'moduleFilter="' + cfg.moduleFilter + '"' : null,
+            'position="' + cfg.position + '"',
+            'theme="' + cfg.theme + '"',
+            'primaryColor="' + cfg.primaryColor + '"',
+            'title="' + cfg.title.replace(/"/g, '&quot;') + '"',
+            'userId="' + cfg.userId.replace(/"/g, '&quot;') + '"',
+            cfg.suggestedQuestions && cfg.suggestedQuestions.length
+              ? 'suggestedQuestions={[\n' +
+                cfg.suggestedQuestions
+                  .map(function (q) {
+                    return "    '" + q.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "',";
+                  })
+                  .join('\n') +
+                '\n  ]}'
+              : null,
+          ].filter(Boolean);
+
+          var react = [
+            'import { CoreEmasChat } from',
+            "  '@core-emas/rag-widget/react';",
+            '',
+            '<CoreEmasChat',
+            reactProps
+              .map(function (prop) {
+                return '  ' + prop;
+              })
+              .join('\n'),
+            '/>',
+          ].join('\n');
+
+          return { live: live, npm: npm, script: script, react: react };
+        }
+
+        // ---------------------------------------------------------------------
+        // Syntax highlight (aman: semua teks di-escape dulu)
+        // ---------------------------------------------------------------------
+
+        function escapeHtml(value) {
+          return value
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+        }
+
+        var TOKEN_RE =
+          /(\/\/[^\n]*|#[^\n]*)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)|(\b(?:import|from|export|const|let|var|function|return|new|async|await|true|false|null|undefined)\b)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_$][\w$]*(?=\s*:))/g;
+
+        function highlight(code) {
+          return escapeHtml(code).replace(TOKEN_RE, function (match, comment, str, keyword, num, prop) {
+            if (comment) return '<span class="tok-comment">' + comment + '</span>';
+            if (str) return '<span class="tok-string">' + str + '</span>';
+            if (keyword) return '<span class="tok-keyword">' + keyword + '</span>';
+            if (num) return '<span class="tok-number">' + num + '</span>';
+            if (prop) return '<span class="tok-prop">' + prop + '</span>';
+            return match;
+          });
+        }
+
+        function setHighlighted(node, code) {
+          node.innerHTML = highlight(code);
+        }
+
+        function updateSwatches(color) {
+          var swatches = document.querySelectorAll('.swatch');
+          for (var i = 0; i < swatches.length; i += 1) {
+            var pressed = swatches[i].getAttribute('data-color').toLowerCase() === color.toLowerCase();
+            swatches[i].setAttribute('aria-pressed', String(pressed));
+          }
+        }
+
+        function renderCode() {
+          var cfg = readConfig();
+          var snippets = buildSnippets(cfg);
+          setHighlighted(ui.codePreview, snippets.live);
+          setHighlighted(ui.snippetNpm, snippets.npm);
+          setHighlighted(ui.snippetScript, snippets.script);
+          setHighlighted(ui.snippetReact, snippets.react);
+          ui.colorHex.textContent = cfg.primaryColor;
+          updateSwatches(cfg.primaryColor);
+        }
+
+        // ---------------------------------------------------------------------
+        // Activity log & status
+        // ---------------------------------------------------------------------
+
+        function pad2(n) {
+          return String(n).padStart(2, '0');
+        }
+
+        function nowTime() {
+          var d = new Date();
+          return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+        }
+
+        function truncate(text, max) {
+          var clean = String(text || '').replace(/\s+/g, ' ').trim();
+          return clean.length > max ? clean.slice(0, max - 1) + '…' : clean;
+        }
+
+        function addActivity(text) {
+          if (activityEmpty) {
+            ui.activityList.innerHTML = '';
+            activityEmpty = false;
+          }
+          var item = document.createElement('li');
+          var time = document.createElement('span');
+          time.className = 'activity-time';
+          time.textContent = nowTime();
+          var message = document.createElement('span');
+          message.textContent = text;
+          item.appendChild(time);
+          item.appendChild(message);
+          ui.activityList.insertBefore(item, ui.activityList.firstChild);
+          while (ui.activityList.children.length > 5) {
+            ui.activityList.removeChild(ui.activityList.lastChild);
+          }
+        }
+
+        function clearActivity() {
+          ui.activityList.innerHTML = '<li class="empty">Belum ada aktivitas.</li>';
+          activityEmpty = true;
+        }
+
+        function setApiState(state, label) {
+          ui.apiStatusDot.dataset.state = state;
+          ui.apiStatusText.textContent = label;
+          ui.apiCallout.hidden = state !== 'offline';
+        }
+
+        function checkApi(baseUrl) {
+          var seq = ++apiCheckSeq;
+          var base = (baseUrl || '').trim().replace(/\/+$/, '');
+          var url = (base || window.location.origin) + '/health';
+          setApiState('checking', 'Mengecek...');
+
+          var abort = new AbortController();
+          var timer = setTimeout(function () {
+            abort.abort();
+          }, 4000);
+
+          fetch(url, { signal: abort.signal, headers: { Accept: 'application/json' } })
+            .then(function (response) {
+              if (!response.ok) throw new Error('HTTP ' + response.status);
+              return response.json();
+            })
+            .then(function () {
+              if (seq === apiCheckSeq) setApiState('online', 'Online');
+            })
+            .catch(function () {
+              if (seq === apiCheckSeq) setApiState('offline', 'Offline');
+            })
+            .finally(function () {
+              clearTimeout(timer);
+            });
+        }
+
+        function setPanelState(isOpen) {
+          ui.panelStateDot.dataset.state = isOpen ? 'open' : 'closed';
+          ui.panelStateText.textContent = isOpen ? 'Terbuka' : 'Tertutup';
+        }
+
+        function updateSession() {
+          var current = controller || (widget && widget.getInstance ? widget.getInstance() : null);
+          var session = current && current.element ? current.element.session : '';
+          ui.sessionValue.textContent = session || '—';
+          ui.sessionValue.title = session || '';
+        }
+
+        // ---------------------------------------------------------------------
+        // Widget actions
+        // ---------------------------------------------------------------------
+
+        function ensureController() {
+          if (!widget) {
+            addActivity('Bundle widget belum tersedia. Jalankan: npm run build');
+            return null;
+          }
+          if (!controller) {
+            controller = widget.mount(readConfig());
+            updateSession();
+          }
+          return controller;
+        }
+
+        function applyAndOpen() {
+          if (!widget) {
+            addActivity('Bundle widget belum tersedia. Jalankan: npm run build');
+            return;
+          }
+          renderCode();
+          var cfg = readConfig();
+          controller = widget.mount(cfg);
+          controller.open();
+          updateSession();
+          checkApi(cfg.apiBaseUrl);
+          addActivity('Konfigurasi diterapkan.');
+        }
+
+        // ---------------------------------------------------------------------
+        // Copy to clipboard
+        // ---------------------------------------------------------------------
+
+        function copyText(text) {
+          if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text);
+          }
+          return new Promise(function (resolve, reject) {
+            var area = document.createElement('textarea');
+            area.value = text;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            try {
+              document.execCommand('copy');
+              resolve();
+            } catch (error) {
+              reject(error);
+            } finally {
+              document.body.removeChild(area);
+            }
+          });
+        }
+
+        // ---------------------------------------------------------------------
+        // Event wiring
+        // ---------------------------------------------------------------------
+
+        document.querySelectorAll('.copy-btn').forEach(function (button) {
+          button.addEventListener('click', function () {
+            var target = $(button.getAttribute('data-copy'));
+            if (!target) return;
+            copyText(target.textContent)
+              .then(function () {
+                var label = button.querySelector('span');
+                button.classList.add('copied');
+                if (label) label.textContent = 'Tersalin';
+                clearTimeout(button._copyTimer);
+                button._copyTimer = setTimeout(function () {
+                  button.classList.remove('copied');
+                  if (label) label.textContent = 'Copy';
+                }, 1600);
+              })
+              .catch(function () {
+                addActivity('Gagal menyalin ke clipboard.');
+              });
+          });
+        });
+
+        ui.primaryColor.addEventListener('input', function () {
+          ui.colorHex.textContent = ui.primaryColor.value;
+          renderCode();
+        });
+
+        document.querySelectorAll('.swatch').forEach(function (swatch) {
+          swatch.addEventListener('click', function () {
+            ui.primaryColor.value = swatch.getAttribute('data-color');
+            renderCode();
+          });
+        });
+
+        ['apiBaseUrl', 'title', 'userId', 'suggestedQuestions'].forEach(function (id) {
+          $(id).addEventListener('input', renderCode);
+        });
+
+        document.querySelectorAll('input[type="radio"]').forEach(function (input) {
+          input.addEventListener('change', renderCode);
+        });
+
+        ui.apiBaseUrl.addEventListener('change', function () {
+          checkApi(readConfig().apiBaseUrl);
+        });
+
+        $('apply').addEventListener('click', applyAndOpen);
+
+        $('open').addEventListener('click', function () {
+          var current = ensureController();
+          if (current) current.open();
+        });
+
+        $('close').addEventListener('click', function () {
+          if (controller) controller.close();
+        });
+
+        $('reset').addEventListener('click', function () {
+          if (controller) {
+            controller.reset();
+            updateSession();
+          }
+        });
+
+        ui.clearActivity.addEventListener('click', clearActivity);
+
+        document.querySelectorAll('[data-open-widget]').forEach(function (link) {
+          link.addEventListener('click', function (event) {
+            event.preventDefault();
+            var target = document.getElementById('playground');
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            applyAndOpen();
+          });
+        });
+
+        // Event yang di-dispatch oleh <core-emas-chat> (bubble + composed).
+        document.addEventListener('core-emas:open', function () {
+          setPanelState(true);
+          addActivity('Panel chat dibuka.');
+        });
+
+        document.addEventListener('core-emas:close', function () {
+          setPanelState(false);
+          addActivity('Panel chat ditutup.');
+        });
+
+        document.addEventListener('core-emas:reset', function () {
+          addActivity('Percakapan direset.');
+          updateSession();
+        });
+
+        document.addEventListener('core-emas:message', function (event) {
+          var message = event.detail;
+          if (!message) return;
+          if (message.role === 'user') {
+            addActivity('Pertanyaan dikirim: ' + truncate(message.content, 44));
+          } else {
+            addActivity('Jawaban diterima: ' + truncate(message.content, 44));
+          }
+        });
+
+        document.addEventListener('core-emas:error', function (event) {
+          var error = event.detail;
+          addActivity('Error: ' + truncate(error && error.message ? error.message : 'request gagal', 60));
+        });
+
+        // ---------------------------------------------------------------------
+        // Init
+        // ---------------------------------------------------------------------
+
+        renderCode();
+        checkApi(readConfig().apiBaseUrl);
+
+        if (!widget) {
+          addActivity('Bundle widget belum ada. Jalankan: npm run build');
+          setApiState('offline', 'Offline');
+          return;
+        }
+
+        controller = widget.mount(readConfig());
+        updateSession();
+        addActivity('Widget siap digunakan.');
+      })();
+    </script>
+  </body>
+</html>

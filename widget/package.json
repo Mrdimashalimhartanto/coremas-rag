@@ -1,0 +1,101 @@
+{
+  "name": "@core-emas/rag-widget",
+  "version": "0.1.0",
+  "description": "Embeddable Core Emas RAG chat widget: script embed (Intercom/Crisp style), Web Component, and React wrapper.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": false,
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/core-emas-widget.iife.js",
+  "jsdelivr": "./dist/core-emas-widget.iife.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js",
+      "require": "./dist/react.cjs"
+    },
+    "./shadcn": {
+      "types": "./dist/shadcn.d.ts",
+      "import": "./dist/shadcn.js",
+      "require": "./dist/shadcn.cjs"
+    },
+    "./shadcn.css": "./dist/shadcn.css",
+    "./iife": "./dist/core-emas-widget.iife.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": [
+    "./dist/core-emas-widget.iife.js",
+    "./dist/shadcn.css",
+    "./src/script.ts",
+    "./src/shadcn.css",
+    "./src/shadcn.tsx"
+  ],
+  "scripts": {
+    "dev": "npm run build && vite --open /demo/",
+    "dev:shadcn": "vite --open /demo/shadcn/",
+    "build": "npm run build:esm && npm run build:iife && npm run build:types",
+    "build:esm": "vite build --mode esm",
+    "build:iife": "vite build --mode iife",
+    "build:types": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "preview": "vite --open /demo/",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run build",
+    "publish:internal": "npm publish"
+  },
+  "peerDependencies": {
+    "react": ">=17"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "react": "^18.3.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "core-emas",
+    "rag",
+    "chat-widget",
+    "web-component",
+    "intercom",
+    "crisp",
+    "embeddable"
+  ],
+  "dependencies": {
+    "@radix-ui/react-collapsible": "^1.2.6",
+    "@radix-ui/react-select": "^2.5.1",
+    "@radix-ui/react-slot": "^1.5.4",
+    "@tailwindcss/vite": "^4.3.5",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.95.0",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5"
+  }
+}

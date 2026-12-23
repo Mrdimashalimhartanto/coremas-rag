@@ -1,0 +1,1521 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Core Emas Mint Service API — Branch Handover Module (Sample Sanitized)",
+    "version": "1.0.0",
+    "description": "Kontrak OpenAPI ter-sanitasi untuk modul branch handover (`HandoverController`), diselaraskan dengan golden QA handover (h01–h40) dan implementasi HANDOVER_IMPL.md. Modul ini memiliki 12 endpoint handler (9 GET dan 3 POST). Base path `/api/v1/mints/branches/{branchId}/handovers`, OpenAPI tag `Branch Handover` (deskripsi `Branch Handover API`), tag operasi modul RAG `handover`. Semua endpoint authenticated via `@Authenticated` dan `@SecurityRequirement` untuk `basicAuth` serta `jwtAuth`. Controller meng-inject `HandoverService` dan mendelegasikan seluruh pemrosesan ke service tersebut. Jangan pernah menaruh kredensial Basic Auth asli di file ini."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local/UAT (placeholder, bukan host produksi)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "handover",
+      "description": "Tag operasi untuk modul RAG handover."
+    },
+    {
+      "name": "Branch Handover",
+      "description": "Branch Handover API"
+    }
+  ],
+  "security": [
+    {
+      "basicAuth": []
+    },
+    {
+      "jwtAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "basicAuth": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "HTTP Basic Auth. Gunakan header `Authorization: Basic <base64(username:password)>`; gunakan placeholder `$MINT_BASIC_USER` / `$MINT_BASIC_PASS` untuk pengujian."
+      },
+      "jwtAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT Bearer token. Gunakan header `Authorization: Bearer <token>`."
+      }
+    },
+    "schemas": {
+      "ResponseDTO": {
+        "type": "object",
+        "description": "Envelope response standar `ResponseDTO<T>` yang dibuat lewat `ResponseDTO.success(message, data)` dan dibungkus `RestResponse.ok(...)`.",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Handovers fetched successfully"
+          },
+          "data": {
+            "nullable": true,
+            "description": "Payload data sesuai DTO endpoint."
+          },
+          "error": {
+            "nullable": true,
+            "type": "object",
+            "description": "Null saat response sukses; saat error berisi `ErrorDetailsDTO` (`code`, `message`, `details`, `timestamp`, `path`).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetailsDTO"
+              }
+            ]
+          }
+        }
+      },
+      "PageResponseDTO": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "hasNext": {
+            "type": "boolean"
+          },
+          "hasPrevious": {
+            "type": "boolean"
+          }
+        }
+      },
+      "HandoverListResponse": {
+        "type": "object",
+        "description": "DTO item list handover `handover/dto/response/HandoverListResponse.java`. Item berasal dari data distribusi pada tabel `MINT_REQUEST` dengan `status = BRANCH_RECEIVED` untuk `branchId` terkait.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifier handover/distribution."
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Shafia Riani"
+          },
+          "reservationNo": {
+            "type": "string",
+            "example": "C07E5518WUWWCX"
+          },
+          "distributionNo": {
+            "type": "string",
+            "example": "DO12345678"
+          },
+          "denom": {
+            "type": "string",
+            "example": "10.0000"
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 10
+          },
+          "totalWeightGrams": {
+            "type": "string",
+            "example": "100.0000"
+          }
+        }
+      },
+      "HandoverDetailResponse": {
+        "type": "object",
+        "description": "DTO detail handover `handover/dto/response/HandoverDetailResponse.java`. Data handover diambil dari `MINT_REQUEST` dengan `id = handoverId` dan `status = BRANCH_RECEIVED`; data customer diambil dari R24 ESB melalui `G_RekeningEmas` dan `WEBSERVICESEECUSTOMER`.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Shafia Riani"
+          },
+          "mothersName": {
+            "type": "string",
+            "example": "Siti Rahmawati"
+          },
+          "dob": {
+            "type": "string",
+            "format": "date",
+            "example": "2000-01-01"
+          },
+          "address": {
+            "type": "string",
+            "example": "Jl. Raya No. 123, Jakarta"
+          },
+          "phoneNo": {
+            "type": "string",
+            "example": "081234567890"
+          },
+          "reservationNo": {
+            "type": "string",
+            "example": "C07E5518WUWWCX"
+          },
+          "distributionNo": {
+            "type": "string",
+            "example": "DO1802260001"
+          },
+          "requestedDate": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-01-01T12:00:00+07:00"
+          },
+          "supplierName": {
+            "type": "string",
+            "example": "PT Hartadinata"
+          },
+          "denom": {
+            "type": "string",
+            "example": "10.0000"
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 10
+          },
+          "totalWeightGrams": {
+            "type": "string",
+            "example": "100.0000"
+          },
+          "branchName": {
+            "type": "string",
+            "example": "KC Jakarta Thamrin"
+          },
+          "mintFee": {
+            "type": "string",
+            "example": "29000.00"
+          },
+          "lateFine": {
+            "type": "string",
+            "example": "5000.00"
+          }
+        }
+      },
+      "CertificateListResponse": {
+        "type": "object",
+        "description": "DTO item list sertifikat `handover/dto/response/CertificateListResponse.java`, dipakai oleh endpoint certificates per handover dan per draft (HANDOVER_IMPL.md).",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "certificateNo": {
+            "type": "string",
+            "example": "C1234567890"
+          },
+          "issuedBy": {
+            "type": "string",
+            "example": "admin"
+          },
+          "issuedDate": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-01-01T12:00:00+07:00"
+          }
+        }
+      },
+      "HandoverOTPResponse": {
+        "type": "object",
+        "description": "DTO response generate OTP `handover/dto/response/HandoverOTPResponse.java` (HANDOVER_IMPL.md: `generatedDate`, `expiresDate`).",
+        "properties": {
+          "generatedDate": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-01-01T12:00:00+07:00"
+          },
+          "expiresDate": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-01-01T12:00:00+07:00"
+          }
+        }
+      },
+      "HandoverOTPStatusResponse": {
+        "type": "object",
+        "description": "DTO status OTP terakhir `handover/dto/response/HandoverOTPStatusResponse.java` (HANDOVER_IMPL.md: `status`, `expiresDate`). Nilai status OTP: `PENDING`, `EXPIRED`, `USED`.",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["PENDING", "EXPIRED", "USED"],
+            "example": "PENDING"
+          },
+          "expiresDate": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-01-01T12:00:00+07:00"
+          }
+        }
+      },
+      "HandoverDraftCreatedResponse": {
+        "type": "object",
+        "description": "DTO response pembuatan draft `handover/dto/response/HandoverDraftCreatedResponse.java` (HANDOVER_IMPL.md: `id`, `status`, `submittedBy`, `submittedDate`).",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "example": "PENDING_CHECK_APPROVAL"
+          },
+          "submittedBy": {
+            "type": "string",
+            "example": "system"
+          },
+          "submittedDate": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-01-01T12:00:00+07:00"
+          }
+        }
+      },
+      "HandoverDraftListResponse": {
+        "type": "object",
+        "description": "DTO item list draft `handover/dto/response/HandoverDraftListResponse.java` (HANDOVER_IMPL.md).",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Shafia Riani"
+          },
+          "reservationNo": {
+            "type": "string",
+            "example": "C07E5518WUWWCX"
+          },
+          "distributionNo": {
+            "type": "string",
+            "example": "DO12345678"
+          },
+          "denom": {
+            "type": "string",
+            "example": "10.0000"
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 10
+          },
+          "totalWeightGrams": {
+            "type": "string",
+            "example": "100.0000"
+          },
+          "status": {
+            "type": "string",
+            "example": "PENDING_CHECK_APPROVAL"
+          },
+          "submittedBy": {
+            "type": "string",
+            "example": "system"
+          },
+          "submittedDate": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-01-01T12:00:00+07:00"
+          },
+          "approvedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "approvedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "rejectedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "rejectedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "HandoverDraftDetailResponse": {
+        "type": "object",
+        "description": "DTO detail draft `handover/dto/response/HandoverDraftDetailResponse.java` (HANDOVER_IMPL.md).",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Shafia Riani"
+          },
+          "mothersName": {
+            "type": "string",
+            "example": "Siti Rahmawati"
+          },
+          "dob": {
+            "type": "string",
+            "format": "date",
+            "example": "2000-01-01"
+          },
+          "address": {
+            "type": "string",
+            "example": "Jl. Raya No. 123, Jakarta"
+          },
+          "phoneNo": {
+            "type": "string",
+            "example": "081234567890"
+          },
+          "reservationNo": {
+            "type": "string",
+            "example": "C07E5518WUWWCX"
+          },
+          "distributionNo": {
+            "type": "string",
+            "example": "DO1802260001"
+          },
+          "requestedDate": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-01-01T12:00:00+07:00"
+          },
+          "supplierName": {
+            "type": "string",
+            "example": "PT Hartadinata"
+          },
+          "denom": {
+            "type": "string",
+            "example": "10.0000"
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 10
+          },
+          "totalWeightGrams": {
+            "type": "string",
+            "example": "100.0000"
+          },
+          "branchName": {
+            "type": "string",
+            "example": "KC Jakarta Thamrin"
+          },
+          "mintFee": {
+            "type": "string",
+            "example": "29000.00"
+          },
+          "verified": {
+            "type": "boolean",
+            "example": true
+          },
+          "lateFine": {
+            "type": "string",
+            "example": "10000.00"
+          },
+          "status": {
+            "type": "string",
+            "example": "PENDING_CHECK_APPROVAL"
+          },
+          "submittedBy": {
+            "type": "string",
+            "example": "system"
+          },
+          "submittedDate": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-01-01T12:00:00+07:00"
+          },
+          "approvedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "approvedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "rejectedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "rejectedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "HandoverDraftApprovalResponse": {
+        "type": "object",
+        "description": "DTO response approval draft `handover/dto/response/HandoverDraftApprovalResponse.java` (HANDOVER_IMPL.md).",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "example": "APPROVED"
+          },
+          "submittedBy": {
+            "type": "string",
+            "example": "system"
+          },
+          "submittedDate": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-01-01T12:00:00+07:00"
+          },
+          "approvedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "approvedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "rejectedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "rejectedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "HandoverBastDocResponse": {
+        "type": "object",
+        "description": "DTO dokumen BAST yang dikembalikan `HandoverService#downloadBASTDocument`: `data()` untuk body response, `filename()` untuk nama file, `contentType()` untuk Content-Type, `size()` untuk Content-Length.",
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "binary"
+          },
+          "filename": {
+            "type": "string",
+            "example": "BAST-2026-12-21.pdf"
+          },
+          "contentType": {
+            "type": "string",
+            "example": "application/pdf"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ExportFormat": {
+        "type": "string",
+        "description": "Enum format export (`co.id.bankbsi.emas.mint.common.enums.ExportFormat`). Default `CSV`.",
+        "enum": ["CSV"],
+        "default": "CSV"
+      },
+      "ErrorDetailsDTO": {
+        "type": "object",
+        "description": "Detail error pada envelope `ResponseDTO.error` saat response gagal.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "RESOURCE_NOT_FOUND"
+          },
+          "message": {
+            "type": "string",
+            "description": "Pesan error dari service sesuai kasus yang terjadi."
+          },
+          "details": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-07-12T10:15:30+07:00"
+          },
+          "path": {
+            "type": "string",
+            "example": "/api/v1/mints/branches/3f1c2a9e-0000-0000-0000-000000000000/handovers/3f1c2a9e-1111-2222-3333-444455556666"
+          }
+        }
+      },
+      "CreateHandoverDraftRequest": {
+        "type": "object",
+        "description": "Body request `CreateHandoverDraftRequest` (dianotasi `@Valid` di controller). Berdasarkan HANDOVER_IMPL.md, contoh body: `{\"verified\": true}`; detail validasi field ada di DTO `handover/dto/request/CreateHandoverDraftRequest.java`.",
+        "properties": {
+          "verified": {
+            "type": "boolean",
+            "example": true,
+            "description": "Status verifikasi handover draft."
+          }
+        }
+      },
+      "HandleHandoverApprovalRequest": {
+        "type": "object",
+        "description": "Body request `HandleHandoverApprovalRequest` (dianotasi `@Valid` di controller). Berdasarkan HANDOVER_IMPL.md, field `action` bertipe enum `APPROVE`/`REJECT` dan `notes` berisi catatan approval.",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["APPROVE", "REJECT"],
+            "example": "APPROVE"
+          },
+          "notes": {
+            "type": "string",
+            "example": "Notes for the approval"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/v1/mints/branches/{branchId}/handovers": {
+      "get": {
+        "tags": ["handover", "Branch Handover"],
+        "operationId": "getHandoverList",
+        "summary": "Get paginated list of handovers by branch ID",
+        "description": "Modul branch handover: base path `/api/v1/mints/branches/{branchId}/handovers` didefinisikan lewat anotasi `@Path(\"/api/v1/mints/branches/{branchId}/handovers\")` pada class `HandoverController`. OpenAPI tag controller `Branch Handover` dengan deskripsi `Branch Handover API` (`@Tag`); tag operasi yang dipakai untuk modul RAG adalah `handover`.\n\nService layer yang dipakai oleh HandoverController ada satu, yaitu `HandoverService`; controller meng-inject-nya lewat `@Inject HandoverService handoverService`. Seluruh handler mendelegasikan pemrosesan ke `HandoverService` dan membungkus hasilnya menjadi response HTTP; controller tidak menyimpan business logic sendiri. Endpoint yang tersedia di HandoverController ada 12 endpoint handler: 9 endpoint GET dan 3 endpoint POST. Daftar lengkap 12 endpoint: (1) `GET /api/v1/mints/branches/{branchId}/handovers`; (2) `GET /{handoverId}`; (3) `GET /{handoverId}/certificates`; (4) `POST /{handoverId}/otp`; (5) `GET /{handoverId}/otp/status`; (6) `POST /{handoverId}/drafts`; (7) `GET /drafts`; (8) `GET /drafts/{draftId}`; (9) `GET /drafts/{draftId}/certificates`; (10) `POST /drafts/{draftId}/approvals`; (11) `GET /exports`; (12) `GET /drafts/{draftId}/bast-documents`.\n\nEndpoint JSON mengembalikan `RestResponse<ResponseDTO<T>>` yang dibuat dengan `ResponseDTO.success(message, data)` lalu `RestResponse.ok(...)` (HTTP 200). Pengecualian: `GET /exports` dan `GET /drafts/{draftId}/bast-documents` mengembalikan `Response` mentah, bukan `ResponseDTO`. Message sukses ResponseDTO: `Handovers fetched successfully`; `Handover fetched successfully`; `Certificates fetched successfully`; `OTP generated successfully`; `OTP status fetched successfully`; `Handover draft created successfully`; `Handover drafts fetched successfully`; `Handover draft fetched successfully`; `Handover draft approval handled successfully`.\n\nPath parameter: `branchId`, `handoverId`, dan `draftId`, semuanya bertipe UUID. `branchId` dipakai di semua 12 endpoint; `handoverId` dipakai di detail handover, certificates per handover, generate OTP, OTP status, dan create draft; `draftId` dipakai di detail draft, certificates per draft, approvals, dan bast-documents.\n\nEndpoint list paginated ada 4 dan semuanya memakai `page`, `size`, `sort`, `order`, `filter`, `q`: `GET /handovers` (sort default `reservationNo`, order default `desc`); `GET /{handoverId}/certificates` (sort default `id`, order default `asc`); `GET /drafts` (sort default `submittedDate`, order default `desc`); `GET /drafts/{draftId}/certificates` (sort default `id`, order default `asc`). Anotasi batas pagination: `page` memakai `@DefaultValue(\"0\")` dan `@Min(0)`; `size` memakai `@DefaultValue(\"10\")`, `@Min(1)`, dan `@Max(100)`. Endpoint `filter` dan `q` ada di keempat list paginated; `filter` juga diterima `GET /exports`.\n\nRequest body hanya ada di dua endpoint: `POST /{handoverId}/drafts` dengan `CreateHandoverDraftRequest` dan `POST /drafts/{draftId}/approvals` dengan `HandleHandoverApprovalRequest`; keduanya dianotasi `@Valid` sehingga validasi bean dijalankan.\n\nEndpoint list handover ini (`getHandoverList`): path `GET /api/v1/mints/branches/{branchId}/handovers`, operation summary `Get paginated list of handovers by branch ID`. Query param: `page` default 0, `size` default 10, `sort` default `reservationNo`, `order` default `desc`, `filter`, `q`. Response `RestResponse<ResponseDTO<PageResponseDTO<HandoverListResponse>>>` dengan message `Handovers fetched successfully`. Business logic: validasi query parameter; ambil data handover/distribution dari tabel `MINT_REQUEST` dengan `status = BRANCH_RECEIVED` dan `branchId` sesuai; kembalikan daftar handover terpaginasi. Field item `HandoverListResponse`: `id`, `customerName`, `reservationNo`, `distributionNo`, `denom`, `quantity`, `totalWeightGrams`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.\n\nBusiness logic (HANDOVER_IMPL.md): validasi path parameter `branchId` dan query parameter; ambil data handover (distribusi) dari tabel `MINT_REQUEST` dengan `status = BRANCH_RECEIVED` dan `branchId` sesuai; terapkan sorting, filtering, dan search; kembalikan daftar handover terpaginasi.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Dipakai di semua endpoint handover."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            },
+            "description": "Nomor halaman (0-based). Default `0` (`@DefaultValue(\"0\")`) dan minimal `0` (`@Min(0)`)."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1,
+              "maximum": 100
+            },
+            "description": "Jumlah data per halaman. Default `10` (`@DefaultValue(\"10\")`), minimal `1` (`@Min(1)`), maksimal `100` (`@Max(100)`)."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "reservationNo"
+            },
+            "description": "Field sorting. Default `reservationNo` (`@DefaultValue(\"reservationNo\")`)."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "desc"
+            },
+            "description": "Arah sorting. Default `desc` (`@DefaultValue(\"desc\")`)."
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter opsional bertipe String; nilainya diteruskan ke `HandoverService`. Controller tidak mem-parsing filter."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Global search opsional bertipe String; nilainya diteruskan ke `HandoverService`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Handovers fetched successfully. Body `RestResponse<ResponseDTO<PageResponseDTO<HandoverListResponse>>>`: `success=true`, `message=Handovers fetched successfully`, `data` berisi `PageResponseDTO<HandoverListResponse>`. Query param: `page` default 0, `size` default 10, `sort` default `reservationNo`, `order` default `desc`, `filter`, `q`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi query gagal: `page < 0`, `size` di luar 1–100 (`@Min(0)`, `@Min(1)`, `@Max(100)`), atau nilai `sort`/`order`/`filter` tidak valid."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat mengambil list handover."
+          },
+          "404": {
+            "description": "Branch tidak ditemukan (skenario pengujian HANDOVER_IMPL.md)."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/handovers/{handoverId}": {
+      "get": {
+        "tags": ["handover", "Branch Handover"],
+        "operationId": "getHandoverDetail",
+        "summary": "Get handover detail by handover ID",
+        "description": "Mengambil detail satu handover berdasarkan `branchId` dan `handoverId` bertipe UUID. Tidak ada query param maupun request body. Response DTO untuk endpoint detail handover adalah `HandoverDetailResponse` dengan message `Handover fetched successfully`. Handler `getHandoverDetail` memanggil `handoverService.getHandoverDetail(branchId, handoverId)` dan mengembalikan `RestResponse<ResponseDTO<HandoverDetailResponse>>` dengan message `Handover fetched successfully`. Business logic: validasi path parameter; ambil data handover dari tabel `MINT_REQUEST` dengan `id = handoverId` dan `status = BRANCH_RECEIVED`; ambil data customer dari R24 ESB dengan cara mendapatkan `cifNumber` dari tabel `G_RekeningEmas` berdasarkan `goldAccount` yang sama dengan `MINT_REQUEST.goldAccount`, lalu memanggil ESB R24 `WEBSERVICESEECUSTOMER` dengan `transactionId` berupa `cifNumber` yang sudah di-trim. Field `HandoverDetailResponse`: `id`, `customerName`, `mothersName`, `dob`, `address`, `phoneNo`, `reservationNo`, `distributionNo`, `requestedDate`, `supplierName`, `denom`, `quantity`, `totalWeightGrams`, `branchName`, `mintFee`, `lateFine`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.\n\nBusiness logic (HANDOVER_IMPL.md): validasi path parameter; ambil data handover dari tabel `MINT_REQUEST` dengan `id = handoverId` dan `status = BRANCH_RECEIVED`; ambil data customer dari R24 ESB dengan mengambil `cifNumber` dari tabel `G_RekeningEmas` berdasarkan `goldAccount` yang sama dengan `MINT_REQUEST.goldAccount`, lalu memanggil ESB R24 `WEBSERVICESEECUSTOMER` dengan `transactionId` berupa `cifNumber` yang sudah di-trim. Mapping data customer: `mothersName` dari `MOTHMAIDEN`; `dob` dari `DATEOFBIRTH` format `yyyy-MM-dd`; `address` gabungan field non-blank `gADDR.TYPE.mADDR.TYPE[0]` dengan delimiter `, ` (ADDRSTREET, ADDRRTRW, ADDRSUBURBTWN, ADDRMUNICIPAL, ADDRDISTRICT, ADDRPROVINCE, ADDRPOSTCODE, ADDRCOUNTRY); `phoneNo` dari `gSMS1.SMS1[0]`. Jika data customer ESB R24 tidak ditemukan atau field kosong, jangan melempar error; persist `null`. Update data customer ke tabel `MINT_REQUEST`. Hitung `lateFine` dari `branchReceivedDate` memakai hari kerja (Sabtu/Minggu dikecualikan): grace due date = `branchReceivedDate` + `PICKUP_BUSINESS_DAYS` hari kerja; billable late days = hari kerja setelah grace due date sampai sekarang; fine = `totalWeightGrams` x harga beli customer utama per gram x `LATE_FINE_RATE`% x billable late days. Kembalikan detail handover.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Dipakai di semua endpoint handover."
+          },
+          {
+            "name": "handoverId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID handover."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Handover fetched successfully. Body `ResponseDTO<HandoverDetailResponse>`: `data` adalah `HandoverDetailResponse`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Path param `branchId` atau `handoverId` bukan UUID yang valid."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat mengambil detail handover."
+          },
+          "404": {
+            "description": "Handover tidak ditemukan."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/handovers/{handoverId}/certificates": {
+      "get": {
+        "tags": ["handover", "Branch Handover"],
+        "operationId": "getCertificatesByHandoverId",
+        "summary": "Get paginated list of certificates by handover ID",
+        "description": "Mengambil daftar sertifikat untuk satu handover. Path param `branchId` dan `handoverId` bertipe UUID. Query param: `page` (default 0), `size` (default 10), `sort` (default `id`), `order` (default `asc`), `filter`, dan `q`. Handler `getCertificatesByHandoverId` memanggil `handoverService.getCertificatesByHandoverId` dan mengembalikan `RestResponse<ResponseDTO<PageResponseDTO<CertificateListResponse>>>` dengan message `Certificates fetched successfully`. DTO `CertificateListResponse` sama dengan yang dipakai endpoint certificates per draft. Default sorting sertifikat: `sort=id`, `order=asc` (berbeda dari list handover yang default `reservationNo` `desc`). Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.\n\nBusiness logic (HANDOVER_IMPL.md): validasi path parameter; ambil sertifikat dari tabel `MINT_REQUEST_CERTIFICATE` dengan `requestId` sesuai handover yang diminta; kembalikan daftar sertifikat terpaginasi.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Dipakai di semua endpoint handover."
+          },
+          {
+            "name": "handoverId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID handover."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            },
+            "description": "Nomor halaman (0-based). Default `0` (`@DefaultValue(\"0\")`) dan minimal `0` (`@Min(0)`)."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1,
+              "maximum": 100
+            },
+            "description": "Jumlah data per halaman. Default `10` (`@DefaultValue(\"10\")`), minimal `1` (`@Min(1)`), maksimal `100` (`@Max(100)`)."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "id"
+            },
+            "description": "Field sorting. Default `id` (`@DefaultValue(\"id\")`)."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "asc"
+            },
+            "description": "Arah sorting. Default `asc` (`@DefaultValue(\"asc\")`)."
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter opsional bertipe String; nilainya diteruskan ke `HandoverService`. Controller tidak mem-parsing filter."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Global search opsional bertipe String; nilainya diteruskan ke `HandoverService`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certificates fetched successfully. Body `ResponseDTO<PageResponseDTO<CertificateListResponse>>`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi query gagal (`page`/`size`/`sort`/`order`/`filter`)."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat mengambil sertifikat handover."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp": {
+      "post": {
+        "tags": ["handover", "Branch Handover"],
+        "operationId": "generateOTP",
+        "summary": "Generate OTP for mint handover",
+        "description": "Generate OTP untuk handover. Path param `branchId` dan `handoverId` bertipe UUID; endpoint ini tidak menerima request body maupun query param. Handler `generateOTP` memanggil `handoverService.generateOTP(branchId, handoverId)` dan mengembalikan `RestResponse<ResponseDTO<HandoverOTPResponse>>` dengan message `OTP generated successfully`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.\n\nBusiness logic (HANDOVER_IMPL.md): validasi path parameter; generate OTP untuk handover. Wajib retrieve handover detail terlebih dahulu agar `phoneNo` pada `MINT_REQUEST` terisi dari ESB R24 `WEBSERVICESEECUSTOMER`; jika `phoneNo` blank, lempar error. Verifikasi OTP `PENDING` terakhir sudah expired; jika belum, lempar error. Pastikan tidak ada OTP `PENDING` untuk `handoverId` (`requestId`). Panggil ESB SMS Gateway `getToken` untuk mengirim OTP via SMS memakai `phoneNo` yang tersimpan; mapping response: `00` = sukses; `07` = error mengirim SMS (HTTP 400); response kosong atau `responseCode` tidak ada = empty response (HTTP 400); kode lain = gagal mengirim OTP (HTTP 400). Skenario pengujian juga mencakup 400 saat cooldown belum lewat, max resend attempts terlampaui, sliding window cap terlampaui, atau phone number missing; 404 saat handover tidak ditemukan; 503 saat ESB SMS Gateway tidak tersedia. Kembalikan `HandoverOTPResponse` (`generatedDate`, `expiresDate`).",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Dipakai di semua endpoint handover."
+          },
+          {
+            "name": "handoverId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID handover."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OTP generated successfully. Body `ResponseDTO<HandoverOTPResponse>`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Path param `branchId`/`handoverId` bukan UUID valid, `phoneNo` blank, OTP `PENDING` terakhir belum expired, cooldown belum lewat, max resend attempts/sliding window terlampaui, atau ESB SMS Gateway mengembalikan response kosong/error (`responseCode` `07`)/response non-success."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat generate OTP."
+          },
+          "404": {
+            "description": "Handover tidak ditemukan."
+          },
+          "503": {
+            "description": "ESB SMS Gateway tidak tersedia."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp/status": {
+      "get": {
+        "tags": ["handover", "Branch Handover"],
+        "operationId": "getHandoverOtpStatus",
+        "summary": "Get latest OTP status for mint handover (callback)",
+        "description": "Mengambil status OTP terakhir untuk handover (endpoint callback). Path param `branchId` dan `handoverId` bertipe UUID; tidak ada request body maupun query param. Handler `getHandoverOtpStatus` memanggil `handoverService.getHandoverOtpStatus(branchId, handoverId)` dan mengembalikan `RestResponse<ResponseDTO<HandoverOTPStatusResponse>>` dengan message `OTP status fetched successfully`. Berbeda dari `POST /{handoverId}/otp` yang generate OTP dan mengembalikan `HandoverOTPResponse`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.\n\nBusiness logic (HANDOVER_IMPL.md): validasi path parameter; ambil OTP terakhir untuk handover dengan `requestId` = `handoverId`, urutkan `generatedDate` menurun, limit 1; kembalikan status OTP (`PENDING`, `EXPIRED`, `USED`) beserta `expiresDate`.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Dipakai di semua endpoint handover."
+          },
+          {
+            "name": "handoverId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID handover."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OTP status fetched successfully. Body `ResponseDTO<HandoverOTPStatusResponse>`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Path param `branchId` atau `handoverId` bukan UUID yang valid."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat mengambil status OTP."
+          },
+          "404": {
+            "description": "Handover tidak ditemukan."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/handovers/{handoverId}/drafts": {
+      "post": {
+        "tags": ["handover", "Branch Handover"],
+        "operationId": "createHandoverDraft",
+        "summary": "Create mint handover draft by handover ID",
+        "description": "Membuat draft handover untuk handover tertentu. Path param `branchId` dan `handoverId` bertipe UUID. Body request `CreateHandoverDraftRequest` dianotasi `@Valid`, sehingga validasi bean dijalankan; field detail DTO tidak didefinisikan di HandoverController. Handler `createHandoverDraft` memanggil `handoverService.createHandoverDraft(branchId, handoverId, request)` dan mengembalikan `RestResponse<ResponseDTO<HandoverDraftCreatedResponse>>` dengan message `Handover draft created successfully`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.\n\nBusiness logic (HANDOVER_IMPL.md): validasi path parameter; buat handover draft: cek OTP terakhir berstatus `USED`, jika belum lempar error; status draft `PENDING_CHECK_APPROVAL`; `submittedBy` = `system`; `submittedDate` = current timestamp; `lateFine` dihitung dengan aturan hari kerja yang sama seperti detail handover (grace period `PICKUP_BUSINESS_DAYS`, Sabtu/Minggu dikecualikan). Request body contoh: `{\"verified\": true}`. Kembalikan `HandoverDraftCreatedResponse`.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Dipakai di semua endpoint handover."
+          },
+          {
+            "name": "handoverId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID handover."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Handover draft created successfully. Body `ResponseDTO<HandoverDraftCreatedResponse>`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi body `CreateHandoverDraftRequest` gagal (`@Valid`), path param bukan UUID valid, atau OTP terakhir bukan `USED`."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat membuat draft handover."
+          },
+          "404": {
+            "description": "Handover tidak ditemukan."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "Body `CreateHandoverDraftRequest` (dianotasi `@Valid`). Berdasarkan HANDOVER_IMPL.md, contoh body: `{\"verified\": true}`.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateHandoverDraftRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/handovers/drafts": {
+      "get": {
+        "tags": ["handover", "Branch Handover"],
+        "operationId": "getHandoverDraftList",
+        "summary": "Get paginated list of handover drafts by branch ID",
+        "description": "Mengambil daftar draft handover untuk satu branch. Path param `branchId` bertipe UUID. Query param: `page` (default 0), `size` (default 10), `sort` (default `submittedDate`), `order` (default `desc`), `filter`, dan `q`. Handler `getHandoverDraftList` memanggil `handoverService.getHandoverDraftList` dan mengembalikan `RestResponse<ResponseDTO<PageResponseDTO<HandoverDraftListResponse>>>` dengan message `Handover drafts fetched successfully`. Default sorting list draft adalah `submittedDate` `desc`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.\n\nBusiness logic (HANDOVER_IMPL.md): validasi path parameter `branchId` dan query parameter; ambil daftar draft dari tabel `MINT_HANDOVER_DRAFT` dengan `branchId` sesuai; kembalikan daftar draft terpaginasi.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Dipakai di semua endpoint handover."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            },
+            "description": "Nomor halaman (0-based). Default `0` (`@DefaultValue(\"0\")`) dan minimal `0` (`@Min(0)`)."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1,
+              "maximum": 100
+            },
+            "description": "Jumlah data per halaman. Default `10` (`@DefaultValue(\"10\")`), minimal `1` (`@Min(1)`), maksimal `100` (`@Max(100)`)."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "submittedDate"
+            },
+            "description": "Field sorting. Default `submittedDate` (`@DefaultValue(\"submittedDate\")`)."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "desc"
+            },
+            "description": "Arah sorting. Default `desc` (`@DefaultValue(\"desc\")`)."
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter opsional bertipe String; nilainya diteruskan ke `HandoverService`. Controller tidak mem-parsing filter."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Global search opsional bertipe String; nilainya diteruskan ke `HandoverService`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Handover drafts fetched successfully. Body `ResponseDTO<PageResponseDTO<HandoverDraftListResponse>>`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi query gagal (`page`/`size`/`sort`/`order`/`filter`/`q`)."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat mengambil list draft."
+          },
+          "404": {
+            "description": "Branch tidak ditemukan (skenario pengujian HANDOVER_IMPL.md)."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}": {
+      "get": {
+        "tags": ["handover", "Branch Handover"],
+        "operationId": "getHandoverDraftDetail",
+        "summary": "Get handover draft detail by draft ID",
+        "description": "Mengambil detail satu handover draft. Path param `branchId` dan `draftId` bertipe UUID; tidak ada query param maupun request body. Response DTO untuk endpoint detail handover draft adalah `HandoverDraftDetailResponse` dengan message `Handover draft fetched successfully`. Handler `getHandoverDraftDetail` memanggil `handoverService.getHandoverDraftDetail(branchId, draftId)` dan mengembalikan `RestResponse<ResponseDTO<HandoverDraftDetailResponse>>` dengan message `Handover draft fetched successfully`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.\n\nBusiness logic (HANDOVER_IMPL.md): validasi path parameter; ambil detail dari tabel `MINT_HANDOVER_DRAFT` dengan `id = draftId`; kembalikan detail handover draft.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Dipakai di semua endpoint handover."
+          },
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID handover draft."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Handover draft fetched successfully. Body `ResponseDTO<HandoverDraftDetailResponse>`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Path param `branchId` atau `draftId` bukan UUID yang valid."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat mengambil detail draft."
+          },
+          "404": {
+            "description": "Handover draft tidak ditemukan."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/certificates": {
+      "get": {
+        "tags": ["handover", "Branch Handover"],
+        "operationId": "getCertificatesByDraftId",
+        "summary": "Get paginated list of certificates by draft ID",
+        "description": "Mengambil daftar sertifikat untuk satu handover draft. Path param `branchId` dan `draftId` bertipe UUID. Query param: `page` (default 0), `size` (default 10), `sort` (default `id`), `order` (default `asc`), `filter`, dan `q`. Handler `getCertificatesByDraftId` memanggil `handoverService.getCertificatesByDraftId` dan mengembalikan `RestResponse<ResponseDTO<PageResponseDTO<CertificateListResponse>>>` dengan message `Certificates fetched successfully`. DTO `CertificateListResponse` sama dengan endpoint certificates per handover (`handoverId`); default sorting `id` `asc`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.\n\nBusiness logic (HANDOVER_IMPL.md): validasi path parameter; ambil sertifikat dari tabel `MINT_REQUEST_CERTIFICATE` dengan `requestId` sesuai `MINT_HANDOVER_DRAFT.requestId`; kembalikan daftar sertifikat terpaginasi.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Dipakai di semua endpoint handover."
+          },
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID handover draft."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            },
+            "description": "Nomor halaman (0-based). Default `0` (`@DefaultValue(\"0\")`) dan minimal `0` (`@Min(0)`)."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1,
+              "maximum": 100
+            },
+            "description": "Jumlah data per halaman. Default `10` (`@DefaultValue(\"10\")`), minimal `1` (`@Min(1)`), maksimal `100` (`@Max(100)`)."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "id"
+            },
+            "description": "Field sorting. Default `id` (`@DefaultValue(\"id\")`)."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "asc"
+            },
+            "description": "Arah sorting. Default `asc` (`@DefaultValue(\"asc\")`)."
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter opsional bertipe String; nilainya diteruskan ke `HandoverService`. Controller tidak mem-parsing filter."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Global search opsional bertipe String; nilainya diteruskan ke `HandoverService`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certificates fetched successfully. Body `ResponseDTO<PageResponseDTO<CertificateListResponse>>`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi query gagal (`page`/`size`/`sort`/`order`/`filter`)."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat mengambil sertifikat draft."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/approvals": {
+      "post": {
+        "tags": ["handover", "Branch Handover"],
+        "operationId": "handleHandoverApproval",
+        "summary": "Handle handover draft approval by draft ID",
+        "description": "Memproses approval handover draft. Path param `branchId` dan `draftId` bertipe UUID. Body request `HandleHandoverApprovalRequest` dianotasi `@Valid`, sehingga validasi bean dijalankan sebelum service dipanggil; field detail dan nilai aksi yang valid tidak didefinisikan di HandoverController. Handler `handleHandoverApproval` memanggil `handoverService.handleHandoverApproval(branchId, draftId, request)` dan mengembalikan `RestResponse<ResponseDTO<HandoverDraftApprovalResponse>>` dengan message `Handover draft approval handled successfully`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.\n\nBusiness logic (HANDOVER_IMPL.md): validasi path parameter dan request body. Jika `action` adalah `APPROVE`: eksekusi pembayaran late fee saat `lateFine > 0` (WireMock di dev), lalu persist perubahan status dalam transaksi baru via `QuarkusTransaction.requiringNew` (tanpa inventory lock — stok sudah didebit saat order approval); update status draft ke `APPROVED`; update `notes` draft dengan body request; update tabel `MINT_REQUEST` dengan status `CUSTOMER_RECEIVED`; notifikasi IMS Phase 1B: panggil `ImsRoAsyncDispatchService.enqueueDoCustomerReceived(mintRequest)` bila reservation memiliki distribution dan `MINT_DISTRIBUTION.distributionNo` terisi; persist satu baris `IMS_OUTBOX` dengan `messageType` `MINT_DO_CUSTOMER_RECEIVED`, `service` `MINT`, `method` `POST`, `refKey` = `reservationNo`; setelah commit Core mengirim ESB `imsDoneOnOutboundReq` ke `IMS_ESB_URL` dengan `{\"request\": {\"deliveryNo\"}}` memakai `distributionNo` sebagai `deliveryNo`; jika tidak ada distribution atau `distributionNo` kosong, skip outbox row. Jika `action` adalah `REJECT`: update status draft ke `REJECTED` dan update `notes` draft dengan body request. Kembalikan `HandoverDraftApprovalResponse`.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Dipakai di semua endpoint handover."
+          },
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID handover draft."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Handover draft approval handled successfully. Body `ResponseDTO<HandoverDraftApprovalResponse>`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi body `HandleHandoverApprovalRequest` gagal (`@Valid`), path param bukan UUID valid, atau `action` tidak valid."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat memproses approval draft."
+          },
+          "404": {
+            "description": "Handover draft tidak ditemukan."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "Body `HandleHandoverApprovalRequest` (dianotasi `@Valid`). Berdasarkan HANDOVER_IMPL.md, field `action` adalah enum `APPROVE`/`REJECT` dan `notes` berisi catatan approval.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandleHandoverApprovalRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/handovers/exports": {
+      "get": {
+        "tags": ["handover", "Branch Handover"],
+        "operationId": "exportHandovers",
+        "summary": "Export mint handovers to CSV",
+        "description": "Export daftar handover ke file CSV. Path param `branchId` bertipe UUID. Query param: `filter` (opsional) dan `format` (default `CSV`, tipe enum `ExportFormat`). Handler `exportHandovers` memanggil `handoverService.exportHandoversToCsv(branchId, filter, format)` lalu mengembalikan `Response.ok(output, \"text/csv\")` dengan header `Content-Disposition: attachment; filename=\"mint-handovers-<LocalDate.now()>.csv\"`; nama file dibentuk dari `\"mint-handovers-\" + LocalDate.now() + \".csv\"`. Endpoint ini tidak memakai envelope ResponseDTO: mengembalikan `Response` mentah, bukan `RestResponse<ResponseDTO<T>>`, dan tidak memakai pagination `page`/`size`/`sort`/`order`/`q`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.\n\nBusiness logic (HANDOVER_IMPL.md): validasi query parameter; ambil data handover dari tabel `MINT_HANDOVER_DRAFT` dengan filtering; kembalikan file CSV `mint-handovers-YYYY-MM-DD.csv`. Kolom CSV: `customerName`, `mothersName`, `dob`, `address`, `phoneNo`, `reservationNo`, `distributionNo`, `requestedDate`, `supplierName`, `denom`, `quantity`, `totalWeightGrams`, `branchName`, `mintFee`, `verified`, `lateFine`, `status`, `submittedBy`, `submittedDate`, `approvedBy`, `approvedDate`, `rejectedBy`, `rejectedDate`, `notes`.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Dipakai di semua endpoint handover."
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter opsional bertipe String; nilainya diteruskan ke `HandoverService`. Controller tidak mem-parsing filter."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "CSV"
+            },
+            "description": "Format export, tipe enum `ExportFormat`. Default `CSV` (`@DefaultValue(\"CSV\")`)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File CSV handover. Content type `text/csv`, dibuat dengan `Response.ok(output, \"text/csv\")`, header `Content-Disposition: attachment; filename=\"mint-handovers-<tanggal>.csv\"` (nama file `\"mint-handovers-\" + LocalDate.now() + \".csv\"`).",
+            "headers": {
+              "Content-Disposition": {
+                "description": "Contoh: `attachment; filename=\"mint-handovers-2026-12-21.csv\"` (tanggal mengikuti `LocalDate.now()`).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Path param `branchId` bukan UUID valid atau query `format` tidak sesuai enum `ExportFormat`."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat membuat export CSV."
+          }
+        }
+      }
+    },
+    "/api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents": {
+      "get": {
+        "tags": ["handover", "Branch Handover"],
+        "operationId": "downloadBASTDocument",
+        "summary": "Download BAST document by draft ID",
+        "description": "Mengunduh dokumen BAST untuk handover draft. Path param `branchId` dan `draftId` bertipe UUID. Handler `downloadBASTDocument` memanggil `handoverService.downloadBASTDocument(branchId, draftId)` yang menghasilkan `HandoverBastDocResponse`, lalu mengembalikan `Response.ok(response.data())` dengan header `Content-Disposition: attachment; filename=\"<response.filename()>\"`, `Content-Type: <response.contentType()>`, dan `Content-Length: <response.size()>`. Endpoint download BAST ini tidak memakai envelope ResponseDTO: mengembalikan `Response` mentah berisi file, bukan `RestResponse<ResponseDTO<T>>`; `HandoverBastDocResponse` menyediakan `data()`, `filename()`, `contentType()`, dan `size()`. Autentikasi: endpoint ini authenticated (`@Authenticated`) dan memerlukan `basicAuth` atau `jwtAuth` melalui `@SecurityRequirement` di level class `HandoverController`.\n\nBusiness logic (HANDOVER_IMPL.md): validasi path parameter; panggil `document` service untuk generate dokumen BAST; kembalikan dokumen BAST yang diunduh. Berdasarkan HANDOVER_IMPL.md header yang diharapkan: `Content-Type: application/pdf`, `Content-Disposition: attachment; filename=\"bast-{reservationNo}.pdf\"`, `Content-Length: <size>`. Skenario pengujian juga mencakup 502 bila document service tidak tersedia, document template tidak ditemukan, atau template params tidak valid.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID branch. Dipakai di semua endpoint handover."
+          },
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID handover draft."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File dokumen BAST. Body adalah `response.data()`; header `Content-Disposition: attachment; filename=\"<response.filename()>\"`, `Content-Type: <response.contentType()>`, dan `Content-Length: <response.size()>` dari `HandoverBastDocResponse`.",
+            "headers": {
+              "Content-Disposition": {
+                "description": "`attachment; filename=\"<response.filename()>\"`.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Type": {
+                "description": "Nilai dari `response.contentType()`.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Length": {
+                "description": "Nilai dari `response.size()`.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            },
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Path param `branchId` atau `draftId` bukan UUID yang valid."
+          },
+          "401": {
+            "description": "Basic Auth atau JWT tidak valid/tidak ada (`@Authenticated`)."
+          },
+          "500": {
+            "description": "Kesalahan internal saat mengunduh dokumen BAST."
+          },
+          "502": {
+            "description": "Document service tidak tersedia, document template tidak ditemukan, atau template params tidak valid."
+          }
+        }
+      }
+    }
+  }
+}

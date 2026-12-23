@@ -1,0 +1,900 @@
+{
+	"session_id": "sess-q01",
+	"user_id": "dev-user",
+	"question": "Apa base path dan nama resource API untuk modul branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q02",
+	"user_id": "dev-user",
+	"question": "Endpoint apa saja yang tersedia di BranchController?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q03",
+	"user_id": "dev-user",
+	"question": "Service layer apa yang dipakai oleh BranchController?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q04",
+	"user_id": "dev-user",
+	"question": "Apakah endpoint branch memerlukan autentikasi?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q05",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara mengambil daftar branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q06",
+	"user_id": "dev-user",
+	"question": "Berapa nilai default dan batas pagination di endpoint list branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q07",
+	"user_id": "dev-user",
+	"question": "Field apa yang dikembalikan pada list branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q08",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara memfilter daftar branch berdasarkan kode?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q09",
+	"user_id": "dev-user",
+	"question": "Apa fungsi parameter q pada endpoint list?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q10",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara mengambil detail satu branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q11",
+	"user_id": "dev-user",
+	"question": "Apakah list dan detail branch di-cache?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q12",
+	"user_id": "dev-user",
+	"question": "Apa bentuk envelope response standar API ini?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q13",
+	"user_id": "dev-user",
+	"question": "Bagaimana struktur data pagination yang dikembalikan?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q14",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara membuat branch baru di aplikasi ini?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q15",
+	"user_id": "dev-user",
+	"question": "Apa isi body dan aturan validasi saat membuat branch draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q16",
+	"user_id": "dev-user",
+	"question": "Apa response dari pembuatan branch draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q17",
+	"user_id": "dev-user",
+	"question": "Bagaimana format nomor draft branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q18",
+	"user_id": "dev-user",
+	"question": "Apa yang terjadi jika kode branch sudah dipakai saat create draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q19",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara mengubah data branch yang sudah ada?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q20",
+	"user_id": "dev-user",
+	"question": "Kenapa path param pada update draft bernama branchId, bukan draftId?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q21",
+	"user_id": "dev-user",
+	"question": "Field audit apa yang diisi otomatis saat membuat atau mengubah draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q22",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara melihat daftar branch draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q23",
+	"user_id": "dev-user",
+	"question": "Field apa saja yang ada di list branch draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q24",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara memfilter draft berdasarkan status?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q25",
+	"user_id": "dev-user",
+	"question": "Apa saja status dan action pada branch draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q26",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara mengambil detail satu branch draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q27",
+	"user_id": "dev-user",
+	"question": "Apakah list branch draft di-cache seperti list branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q28",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara approve atau reject branch draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q29",
+	"user_id": "dev-user",
+	"question": "Apa yang terjadi saat draft dengan action CREATE di-approve?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q30",
+	"user_id": "dev-user",
+	"question": "Apa yang terjadi saat draft dengan action UPDATE di-approve?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q31",
+	"user_id": "dev-user",
+	"question": "Apa yang terjadi saat branch draft di-reject?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q32",
+	"user_id": "dev-user",
+	"question": "Apakah notes pada approval disimpan untuk kedua aksi?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q33",
+	"user_id": "dev-user",
+	"question": "Apa isi response approval?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q34",
+	"user_id": "dev-user",
+	"question": "Apakah endpoint approval memvalidasi status draft saat ini?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q35",
+	"user_id": "dev-user",
+	"question": "Error apa yang muncul jika action pada body tidak valid?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q36",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara mengambil daftar request order untuk satu branch dan supplier?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q37",
+	"user_id": "dev-user",
+	"question": "Apa yang divalidasi sebelum list request order diambil?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q38",
+	"user_id": "dev-user",
+	"question": "Field apa yang dikembalikan pada list request order?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q39",
+	"user_id": "dev-user",
+	"question": "Apa itu offsetDays dan offsetDaysWarning pada list order/distribution?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q40",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara memfilter request order berdasarkan nomor reservasi?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q41",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara mendapatkan total berat order (mint totals) per branch dan supplier?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q42",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara export request order ke file?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q43",
+	"user_id": "dev-user",
+	"question": "Apa batasan dan error pada export request order?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q44",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara mengambil daftar request distribution untuk satu branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q45",
+	"user_id": "dev-user",
+	"question": "Apa beda field list distribution dengan list order?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q46",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara mendapatkan total berat distribution per branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q47",
+	"user_id": "dev-user",
+	"question": "Kenapa mint totals distribution bisa bernilai 0?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q48",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara export request distribution ke file?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q49",
+	"user_id": "dev-user",
+	"question": "Apa yang dikembalikan export distribution untuk branch yang terintegrasi IMS?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q50",
+	"user_id": "dev-user",
+	"question": "Bagaimana aturan lengkap DSL parameter filter?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q51",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara sorting dan apa nilai default order?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q52",
+	"user_id": "dev-user",
+	"question": "Bagaimana contoh request lengkap mengambil halaman kedua list branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q53",
+	"user_id": "dev-user",
+	"question": "Kalau ingin membuat branch baru, endpoint mana yang harus dipanggil dan berapa kali?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q54",
+	"user_id": "dev-user",
+	"question": "Endpoint mana yang dipakai untuk menampilkan tab Order dan Distribution di halaman detail branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-q55",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara menambah endpoint baru di modul branch sesuai konvensi proyek?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v01",
+	"user_id": "dev-user",
+	"question": "Sebutkan base path Branch API beserta tag OpenAPI dan anotasi @Path yang mendefinisikannya.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v02",
+	"user_id": "dev-user",
+	"question": "Di mana base path /api/v1/mints/branches didefinisikan pada BranchController dan bagaimana status autentikasinya?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v03",
+	"user_id": "dev-user",
+	"question": "Sebutkan seluruh endpoint handler yang ada di dalam BranchController.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v04",
+	"user_id": "dev-user",
+	"question": "Berapa jumlah endpoint di BranchController dan apa saja path serta method-nya?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v05",
+	"user_id": "dev-user",
+	"question": "Service apa saja yang di-inject ke BranchController dan untuk kebutuhan apa masing-masing?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v06",
+	"user_id": "dev-user",
+	"question": "Apakah BranchController menyimpan business logic? Service apa yang dipakai?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v07",
+	"user_id": "dev-user",
+	"question": "Skema autentikasi apa yang didokumentasikan untuk endpoint branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v08",
+	"user_id": "dev-user",
+	"question": "Apakah request ke endpoint branch tanpa kredensial valid akan ditolak? Jelaskan skemanya.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v09",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara memanggil endpoint daftar branch beserta query parameter yang didukung?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v10",
+	"user_id": "dev-user",
+	"question": "Apa message response dan bentuk response saat mengambil list branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v11",
+	"user_id": "dev-user",
+	"question": "Apa nilai default dan rentang valid untuk parameter page dan size di list branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v12",
+	"user_id": "dev-user",
+	"question": "Bagaimana PageResponseDTO menghitung totalPages, hasNext, dan hasPrevious di list branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v13",
+	"user_id": "dev-user",
+	"question": "Sebutkan field yang ada pada BranchListItemResponse dan format tanggalnya.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v14",
+	"user_id": "dev-user",
+	"question": "Field apa saja yang dikembalikan list branch dan field mana yang tidak bisa dipakai sorting?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v15",
+	"user_id": "dev-user",
+	"question": "Bagaimana contoh filter untuk mencari branch dengan kode tertentu menggunakan parameter filter?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v16",
+	"user_id": "dev-user",
+	"question": "Operator apa saja yang didukung DSL filter dan bagaimana aturan AND, OR, serta grouping-nya?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v17",
+	"user_id": "dev-user",
+	"question": "Apa bedanya parameter q dengan filter pada endpoint list branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v18",
+	"user_id": "dev-user",
+	"question": "Bagaimana parameter q bekerja dan field mana saja yang dicari pada list branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v19",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara memanggil detail branch berdasarkan UUID dan apa isi response-nya?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v20",
+	"user_id": "dev-user",
+	"question": "Apa yang terjadi jika detail branch tidak ditemukan dan field apa saja yang dikembalikan?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v21",
+	"user_id": "dev-user",
+	"question": "Cache apa saja yang dipakai untuk list dan detail branch serta bagaimana invalidasinya?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v22",
+	"user_id": "dev-user",
+	"question": "Apakah BranchService memakai self-injection untuk cache? Jelaskan mekanisme cache-nya.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v23",
+	"user_id": "dev-user",
+	"question": "Sebutkan field yang ada pada envelope ResponseDTO dan ErrorDetailsDTO.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v24",
+	"user_id": "dev-user",
+	"question": "Bagaimana bentuk response sukses standar dan bagaimana error direpresentasikan di API ini?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v25",
+	"user_id": "dev-user",
+	"question": "Field apa saja yang terdapat pada PageResponseDTO dan di mana objek itu berada dalam response?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v26",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara mengakses data list, totalElements, dan totalPages dari response pagination?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v27",
+	"user_id": "dev-user",
+	"question": "Apakah ada endpoint POST /api/v1/mints/branches untuk membuat branch langsung?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v28",
+	"user_id": "dev-user",
+	"question": "Jelaskan langkah-langkah membuat branch baru mulai dari draft hingga approval.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v29",
+	"user_id": "dev-user",
+	"question": "Apa saja aturan validasi untuk field name dan code pada CreateBranchDraftRequest?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v30",
+	"user_id": "dev-user",
+	"question": "Tuliskan contoh body pembuatan branch draft beserta batas panjang dan pola regex-nya.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v31",
+	"user_id": "dev-user",
+	"question": "Apa saja field pada BranchDraftSubmittedResponse dan status awal draft baru?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v32",
+	"user_id": "dev-user",
+	"question": "Apa message sukses dan action yang dihasilkan saat membuat branch draft baru?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v33",
+	"user_id": "dev-user",
+	"question": "Bagaimana BusinessNumberGenerator membuat draftNo untuk branch draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v34",
+	"user_id": "dev-user",
+	"question": "Apa prefix, panjang, dan contoh nomor draft BRANCH_DRAFT?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v35",
+	"user_id": "dev-user",
+	"question": "Apa error yang muncul jika code branch yang diajukan draft sudah ada di tabel BRANCH?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v36",
+	"user_id": "dev-user",
+	"question": "Apakah draft pending dengan kode yang sama menghalangi pembuatan draft baru? Jelaskan pengecekannya.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v37",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara mengajukan perubahan data branch yang sudah ada melalui mekanisme draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v38",
+	"user_id": "dev-user",
+	"question": "Apa validasi yang dilakukan saat update branch draft dan kapan perubahan berlaku?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v39",
+	"user_id": "dev-user",
+	"question": "Mengapa parameter path pada endpoint update draft menggunakan branchId dan bukan draftId?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v40",
+	"user_id": "dev-user",
+	"question": "Apakah id draft baru bisa dilihat dari response update draft? Field mana?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v41",
+	"user_id": "dev-user",
+	"question": "Bagaimana submittedBy dan submittedDate diisi saat draft dibuat atau diubah?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v42",
+	"user_id": "dev-user",
+	"question": "Field audit apa saja yang masih null sebelum approval dan apakah body boleh mengirimkannya?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v43",
+	"user_id": "dev-user",
+	"question": "Apa saja query parameter dan nilai default sorting untuk endpoint daftar branch draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v44",
+	"user_id": "dev-user",
+	"question": "Apa message response dan bentuk data yang dikembalikan saat mengambil list branch draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v45",
+	"user_id": "dev-user",
+	"question": "Sebutkan seluruh field BranchDraftListResponse dan field yang bisa dipakai untuk search serta sorting.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v46",
+	"user_id": "dev-user",
+	"question": "Field apa saja yang muncul di list branch draft dan bagaimana aturan q serta id untuk sorting?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v47",
+	"user_id": "dev-user",
+	"question": "Berikan contoh filter untuk branch draft berdasarkan status PENDING_CHECK_APPROVAL dan APPROVED.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v48",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara mengombinasikan filter status dan action pada list branch draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v49",
+	"user_id": "dev-user",
+	"question": "Sebutkan status dan action yang valid pada branch draft beserta class enum-nya.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v50",
+	"user_id": "dev-user",
+	"question": "Bagaimana BranchDraftStatus dan BranchDraftAction disimpan di database?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v51",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara mengambil detail branch draft dan apa tambahan field dibanding list draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v52",
+	"user_id": "dev-user",
+	"question": "Apa error jika draft tidak ditemukan dan apa message sukses detail branch draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v53",
+	"user_id": "dev-user",
+	"question": "Apakah list branch draft memakai cache mint-branch-list? Jelaskan.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v54",
+	"user_id": "dev-user",
+	"question": "Cache apa yang benar-benar diterapkan pada service branch dan method mana yang tidak di-cache?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v55",
+	"user_id": "dev-user",
+	"question": "Bagaimana format body dan response untuk approve atau reject branch draft?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v56",
+	"user_id": "dev-user",
+	"question": "Apa nilai action yang valid dan batas panjang notes pada endpoint approvals? Beri contoh body.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v57",
+	"user_id": "dev-user",
+	"question": "Apa saja yang terjadi pada branch dan mint fee saat draft action CREATE di-approve?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v58",
+	"user_id": "dev-user",
+	"question": "Bagaimana default mint fee dibuat ketika approval draft CREATE berhasil?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v59",
+	"user_id": "dev-user",
+	"question": "Apa yang berubah pada branch saat draft action UPDATE di-approve dan validasi apa yang dijalankan?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v60",
+	"user_id": "dev-user",
+	"question": "Apakah mint fee dibuat ulang saat approve draft UPDATE? Jelaskan proses update branch-nya.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v61",
+	"user_id": "dev-user",
+	"question": "Apa efek rejection pada status draft, field rejectedBy/rejectedDate, dan tabel BRANCH?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v62",
+	"user_id": "dev-user",
+	"question": "Apakah cache branch di-invalidate saat draft di-reject? Bagaimana nasib approvedBy/approvedDate?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v63",
+	"user_id": "dev-user",
+	"question": "Apakah notes pada endpoint approval tersimpan untuk APPROVE dan REJECT?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v64",
+	"user_id": "dev-user",
+	"question": "Di endpoint mana notes approval bisa dibaca kembali setelah disimpan?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v65",
+	"user_id": "dev-user",
+	"question": "Sebutkan field yang ada pada BranchApprovalResponse dan field yang tidak ada di dalamnya.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v66",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara melihat notes setelah approval jika response approval tidak memuatnya?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v67",
+	"user_id": "dev-user",
+	"question": "Apakah draft yang sudah APPROVED atau REJECTED masih bisa di-approve ulang?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v68",
+	"user_id": "dev-user",
+	"question": "Apa akibatnya jika endpoint approvals dipanggil ulang untuk draft CREATE dan UPDATE?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v69",
+	"user_id": "dev-user",
+	"question": "Apa error yang terjadi jika action di body approval bukan APPROVE atau REJECT?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v70",
+	"user_id": "dev-user",
+	"question": "Apa yang terjadi jika notes pada HandleBranchDraftRequest lebih dari 100 karakter?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v71",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara mengambil list request order untuk branch dan supplier tertentu beserta query param-nya?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v72",
+	"user_id": "dev-user",
+	"question": "Apa message response dan DTO yang dipakai untuk list request order per branch dan supplier?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v73",
+	"user_id": "dev-user",
+	"question": "Validasi apa yang dilakukan OrderService sebelum mengambil list request order?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v74",
+	"user_id": "dev-user",
+	"question": "Apa error yang muncul jika branch atau supplier pada endpoint order tidak ditemukan?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v75",
+	"user_id": "dev-user",
+	"question": "Sebutkan field RequestOrderListResponse dan field mana yang diserialisasi sebagai string.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v76",
+	"user_id": "dev-user",
+	"question": "Bagaimana format field denom, totalWeightGrams, dan mintFee pada list request order?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v77",
+	"user_id": "dev-user",
+	"question": "Bagaimana offsetDays dihitung dan kapan nilainya null?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v78",
+	"user_id": "dev-user",
+	"question": "Dari mana offsetDaysWarning berasal dan apakah kedua field offset disimpan di database?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v79",
+	"user_id": "dev-user",
+	"question": "Berikan contoh filter reservationNo pada list request order.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v80",
+	"user_id": "dev-user",
+	"question": "Field apa saja yang bisa difilter dan dipakai untuk q pada RequestOrderListResponse?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v81",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara menghitung total berat order per branch dan supplier serta response DTO-nya?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v82",
+	"user_id": "dev-user",
+	"question": "Apa format response dan header Content-Disposition pada export request order?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v83",
+	"user_id": "dev-user",
+	"question": "Apa saja batasan format dan ukuran pada export request order?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v84",
+	"user_id": "dev-user",
+	"question": "Apa saja query parameter dan response DTO untuk daftar request distribution per branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v85",
+	"user_id": "dev-user",
+	"question": "Apa perbedaan field RequestDistributionListResponse dibanding RequestOrderListResponse?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v86",
+	"user_id": "dev-user",
+	"question": "Bagaimana cara mengambil mint totals distribution per branch dan status MintRequest apa yang dijumlahkan?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v87",
+	"user_id": "dev-user",
+	"question": "Mengapa total berat distribution branch terintegrasi IMS dikembalikan 0 tanpa query?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v88",
+	"user_id": "dev-user",
+	"question": "Bagaimana format nama file dan pengurutan data pada export request distribution?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v89",
+	"user_id": "dev-user",
+	"question": "Apa isi file CSV export distribution untuk branch Integrated IMS dan apakah branch tetap divalidasi?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v90",
+	"user_id": "dev-user",
+	"question": "Jelaskan aturan lengkap DSL filter termasuk pemisah kolom, operator, dan penanganan nilai berkoma.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v91",
+	"user_id": "dev-user",
+	"question": "Bagaimana aturan sorting dan nilai default sort/order untuk setiap endpoint list?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v92",
+	"user_id": "dev-user",
+	"question": "Tuliskan contoh URL lengkap untuk mengambil list branch halaman kedua beserta filter dan q.",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v93",
+	"user_id": "dev-user",
+	"question": "Berapa kali endpoint harus dipanggil untuk membuat branch baru dan endpoint apa saja yang dipakai?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v94",
+	"user_id": "dev-user",
+	"question": "Endpoint apa yang menampilkan tab Order dan Distribution pada halaman detail branch?",
+	"module_filter": "branch"
+}
+{
+	"session_id": "sess-v95",
+	"user_id": "dev-user",
+	"question": "Apa konvensi penambahan endpoint baru di BranchController, mulai dari anotasi hingga struktur DTO dan service?",
+	"module_filter": "branch"
+}

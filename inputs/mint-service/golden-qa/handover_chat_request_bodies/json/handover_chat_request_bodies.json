@@ -1,0 +1,902 @@
+[
+  {
+    "session_id": "sess-h01",
+    "user_id": "dev-user",
+    "question": "Apa base path, nama controller, dan OpenAPI tag untuk modul branch handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h02",
+    "user_id": "dev-user",
+    "question": "Endpoint apa saja yang tersedia di HandoverController?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h03",
+    "user_id": "dev-user",
+    "question": "Service layer apa yang dipakai oleh HandoverController?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h04",
+    "user_id": "dev-user",
+    "question": "Apakah endpoint branch handover memerlukan autentikasi?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h05",
+    "user_id": "dev-user",
+    "question": "Bagaimana bentuk response standar endpoint JSON di HandoverController?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h06",
+    "user_id": "dev-user",
+    "question": "Endpoint mana saja yang tidak memakai envelope ResponseDTO?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h07",
+    "user_id": "dev-user",
+    "question": "Path parameter apa saja yang dipakai HandoverController dan bertipe apa?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h08",
+    "user_id": "dev-user",
+    "question": "Berapa jumlah endpoint GET dan POST di HandoverController?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h09",
+    "user_id": "dev-user",
+    "question": "Endpoint mana saja yang punya pagination dan apa nilai default-nya?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h10",
+    "user_id": "dev-user",
+    "question": "Endpoint mana yang menerima request body dan bagaimana validasinya?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h11",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara mengambil daftar handover untuk satu branch?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h12",
+    "user_id": "dev-user",
+    "question": "Apa nilai default sort dan order pada endpoint list handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h13",
+    "user_id": "dev-user",
+    "question": "Bagaimana batasan parameter pagination di endpoint list HandoverController?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h14",
+    "user_id": "dev-user",
+    "question": "Field/DTO apa yang dipakai pada response list handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h15",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara mengambil detail satu handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h16",
+    "user_id": "dev-user",
+    "question": "Apa response DTO dan message dari endpoint detail handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h17",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara mengambil daftar sertifikat untuk satu handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h18",
+    "user_id": "dev-user",
+    "question": "Apa DTO dan message response untuk endpoint certificates?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h19",
+    "user_id": "dev-user",
+    "question": "Apa beda default sorting antara list handover dan list sertifikat?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h20",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara generate OTP untuk handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h21",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara mengambil status OTP terakhir untuk handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h22",
+    "user_id": "dev-user",
+    "question": "Apa perbedaan endpoint generate OTP dan OTP status?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h23",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara membuat draft handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h24",
+    "user_id": "dev-user",
+    "question": "Apakah body create handover draft divalidasi?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h25",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara melihat daftar draft handover pada satu branch?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h26",
+    "user_id": "dev-user",
+    "question": "Apa default sorting dan message response list handover draft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h27",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara mengambil detail satu handover draft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h28",
+    "user_id": "dev-user",
+    "question": "Apa response DTO dan message untuk detail handover draft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h29",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara mengambil daftar sertifikat untuk satu handover draft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h30",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara memproses approval handover draft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h31",
+    "user_id": "dev-user",
+    "question": "Apakah request body approval handover draft divalidasi?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h32",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara export daftar handover ke CSV?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h33",
+    "user_id": "dev-user",
+    "question": "Apa nama file dan header Content-Disposition pada export handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h34",
+    "user_id": "dev-user",
+    "question": "Apakah export handover memakai envelope ResponseDTO atau pagination?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h35",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara download dokumen BAST untuk handover draft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h36",
+    "user_id": "dev-user",
+    "question": "Header apa saja yang di-set saat download dokumen BAST?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h37",
+    "user_id": "dev-user",
+    "question": "Field apa saja yang disediakan HandoverBastDocResponse untuk download BAST?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h38",
+    "user_id": "dev-user",
+    "question": "Endpoint mana saja yang menerima query param filter dan q?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h39",
+    "user_id": "dev-user",
+    "question": "Bagaimana ringkasan nilai default order di semua endpoint list?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-h40",
+    "user_id": "dev-user",
+    "question": "Sebutkan message sukses ResponseDTO untuk setiap endpoint HandoverController.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv001",
+    "user_id": "dev-user",
+    "question": "Sebutkan base path lengkap modul branch handover beserta anotasi @Path yang mendefinisikannya.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv002",
+    "user_id": "dev-user",
+    "question": "Apa nama class controller dan OpenAPI tag untuk modul branch handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv003",
+    "user_id": "dev-user",
+    "question": "Bagaimana status autentikasi endpoint di HandoverController dan skema keamanan apa yang didokumentasikan?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv004",
+    "user_id": "dev-user",
+    "question": "Tuliskan seluruh endpoint handler yang ada di dalam HandoverController lengkap dengan method HTTP-nya.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv005",
+    "user_id": "dev-user",
+    "question": "Berapa jumlah endpoint di HandoverController dan apa saja operationId-nya?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv006",
+    "user_id": "dev-user",
+    "question": "Sebutkan 12 endpoint HandoverController beserta path relatifnya terhadap base path.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv007",
+    "user_id": "dev-user",
+    "question": "Bagaimana HandoverController mengakses HandoverService dan apakah controller menyimpan logika bisnis?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv008",
+    "user_id": "dev-user",
+    "question": "Service apa yang di-inject ke HandoverController, dan apa perannya?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv009",
+    "user_id": "dev-user",
+    "question": "Apakah endpoint branch handover bisa diakses tanpa autentikasi? Jelaskan.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv010",
+    "user_id": "dev-user",
+    "question": "Skema autentikasi apa saja yang ditulis lewat @SecurityRequirement pada HandoverController?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv011",
+    "user_id": "dev-user",
+    "question": "Jika request ke endpoint handover tidak membawa kredensial valid, apa yang terjadi dan mengapa?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv012",
+    "user_id": "dev-user",
+    "question": "Bagaimana pola pembungkusan response sukses pada endpoint JSON di HandoverController?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv013",
+    "user_id": "dev-user",
+    "question": "Jelaskan struktur RestResponse<ResponseDTO<T>> yang dipakai HandoverController beserta method pembentuknya.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv014",
+    "user_id": "dev-user",
+    "question": "Bagaimana status HTTP dan bentuk body response sukses standar di endpoint handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv015",
+    "user_id": "dev-user",
+    "question": "Endpoint mana yang mengembalikan Response mentah dan tidak membungkus data dengan ResponseDTO?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv016",
+    "user_id": "dev-user",
+    "question": "Selain endpoint JSON standar, endpoint apa saja yang mengatur header secara manual di HandoverController?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv017",
+    "user_id": "dev-user",
+    "question": "Sebutkan seluruh path parameter yang ada di HandoverController beserta tipe datanya.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv018",
+    "user_id": "dev-user",
+    "question": "Path parameter mana yang dipakai di endpoint detail handover dan endpoint draft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv019",
+    "user_id": "dev-user",
+    "question": "Apakah branchId dipakai di semua endpoint handover? Jelaskan.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv020",
+    "user_id": "dev-user",
+    "question": "Berapa banyak endpoint GET dan POST di HandoverController, dan sebutkan endpoint POST-nya.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv021",
+    "user_id": "dev-user",
+    "question": "Apa saja tiga endpoint POST di HandoverController beserta fungsinya?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv022",
+    "user_id": "dev-user",
+    "question": "Sebutkan endpoint yang mendukung pagination di HandoverController beserta default sort dan order-nya.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv023",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara memakai parameter page, size, sort, dan order di endpoint list handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv024",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara mengurutkan hasil list handover berdasarkan field tertentu dengan parameter sort dan order?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv025",
+    "user_id": "dev-user",
+    "question": "Sebutkan endpoint yang menerima request body di HandoverController beserta DTO-nya.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv026",
+    "user_id": "dev-user",
+    "question": "Bagaimana validasi request body diterapkan pada endpoint create draft dan approval draft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv027",
+    "user_id": "dev-user",
+    "question": "Bagaimana langkah memanggil endpoint daftar handover untuk sebuah branch?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv028",
+    "user_id": "dev-user",
+    "question": "Tuliskan contoh request GET untuk mengambil list handover branch tertentu beserta query param default-nya.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv029",
+    "user_id": "dev-user",
+    "question": "Apa response DTO dan message sukses saat mengambil daftar handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv030",
+    "user_id": "dev-user",
+    "question": "Apa nilai default parameter sort dan order pada endpoint getHandoverList?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv031",
+    "user_id": "dev-user",
+    "question": "Apa operation summary dan operationId endpoint daftar handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv032",
+    "user_id": "dev-user",
+    "question": "Jelaskan batasan @Min dan @Max untuk page dan size di endpoint list HandoverController.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv033",
+    "user_id": "dev-user",
+    "question": "Berapa nilai default page dan size di semua endpoint list handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv034",
+    "user_id": "dev-user",
+    "question": "Apa yang terjadi jika size dikirim di atas 100 pada endpoint list handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv035",
+    "user_id": "dev-user",
+    "question": "DTO apa yang dikembalikan endpoint list handover dan di mana definisi field-nya?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv036",
+    "user_id": "dev-user",
+    "question": "Apakah HandoverController mendefinisikan field HandoverListResponse? Jelaskan.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv037",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara mengambil detail handover berdasarkan branchId dan handoverId?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv038",
+    "user_id": "dev-user",
+    "question": "Apakah endpoint detail handover menerima query parameter atau body?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv039",
+    "user_id": "dev-user",
+    "question": "Sebutkan DTO, message, dan service method yang dipakai endpoint getHandoverDetail.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv040",
+    "user_id": "dev-user",
+    "question": "Apa operation summary dan operationId endpoint detail handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv041",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara melihat daftar sertifikat milik satu handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv042",
+    "user_id": "dev-user",
+    "question": "Apa nilai default sort dan order untuk endpoint certificates per handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv043",
+    "user_id": "dev-user",
+    "question": "Query param apa saja yang diterima endpoint GET /{handoverId}/certificates?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv044",
+    "user_id": "dev-user",
+    "question": "DTO dan message apa yang dipakai endpoint certificates per handover dan per draft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv045",
+    "user_id": "dev-user",
+    "question": "Apa perbedaan handler getCertificatesByHandoverId dan getCertificatesByDraftId?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv046",
+    "user_id": "dev-user",
+    "question": "Bagaimana perbandingan default sorting antara list handover, list draft, dan list sertifikat?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv047",
+    "user_id": "dev-user",
+    "question": "Endpoint mana yang default order-nya asc dan mana yang desc di HandoverController?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv048",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara memanggil endpoint generate OTP untuk handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv049",
+    "user_id": "dev-user",
+    "question": "Apakah POST /{handoverId}/otp membutuhkan request body atau query param?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv050",
+    "user_id": "dev-user",
+    "question": "Apa response DTO dan message sukses endpoint generateOTP?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv051",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara mengecek status OTP terakhir sebuah handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv052",
+    "user_id": "dev-user",
+    "question": "Apa operation summary dan message sukses endpoint getHandoverOtpStatus?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv053",
+    "user_id": "dev-user",
+    "question": "Method HTTP dan path lengkap endpoint OTP status di HandoverController?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv054",
+    "user_id": "dev-user",
+    "question": "Jelaskan perbedaan POST /{handoverId}/otp dan GET /{handoverId}/otp/status.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv055",
+    "user_id": "dev-user",
+    "question": "Kenapa endpoint OTP status diberi keterangan callback pada operation summary-nya?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv056",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara membuat draft handover baru untuk sebuah handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv057",
+    "user_id": "dev-user",
+    "question": "Apa method HTTP, path, dan body DTO untuk endpoint createHandoverDraft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv058",
+    "user_id": "dev-user",
+    "question": "Apa response DTO dan message sukses saat berhasil membuat draft handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv059",
+    "user_id": "dev-user",
+    "question": "Apakah CreateHandoverDraftRequest divalidasi sebelum masuk ke HandoverService?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv060",
+    "user_id": "dev-user",
+    "question": "Validasi apa yang bisa dilihat di HandoverController untuk body create draft, dan apa yang tidak terlihat?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv061",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara mengambil daftar draft handover pada satu branch?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv062",
+    "user_id": "dev-user",
+    "question": "Apa saja query parameter endpoint getHandoverDraftList beserta nilai default-nya?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv063",
+    "user_id": "dev-user",
+    "question": "Apa response DTO dan message sukses endpoint daftar draft handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv064",
+    "user_id": "dev-user",
+    "question": "Apa default sort dan order untuk list draft handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv065",
+    "user_id": "dev-user",
+    "question": "Field sort apa yang dipakai list draft handover dan bagaimana urutannya secara default?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv066",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara mengambil detail satu handover draft berdasarkan draftId?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv067",
+    "user_id": "dev-user",
+    "question": "Apakah endpoint getHandoverDraftDetail menerima query param atau body?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv068",
+    "user_id": "dev-user",
+    "question": "Sebutkan DTO, message, dan service method untuk endpoint detail handover draft.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv069",
+    "user_id": "dev-user",
+    "question": "Apa operation summary endpoint getHandoverDraftDetail?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv070",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara mengambil daftar sertifikat untuk sebuah handover draft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv071",
+    "user_id": "dev-user",
+    "question": "Apa perbedaan path endpoint certificates per handover dan certificates per draft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv072",
+    "user_id": "dev-user",
+    "question": "Apa default sort dan order endpoint sertifikat per draft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv073",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara memproses approval sebuah handover draft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv074",
+    "user_id": "dev-user",
+    "question": "Apa method HTTP, path, dan body DTO endpoint handleHandoverApproval?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv075",
+    "user_id": "dev-user",
+    "question": "Apa response DTO dan message sukses endpoint approval handover draft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv076",
+    "user_id": "dev-user",
+    "question": "Apakah HandleHandoverApprovalRequest divalidasi sebelum diteruskan ke HandoverService?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv077",
+    "user_id": "dev-user",
+    "question": "Aturan validasi apa yang terlihat di controller untuk endpoint approvals, dan di mana aturan field-nya didefinisikan?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv078",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara export daftar handover milik sebuah branch ke CSV?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv079",
+    "user_id": "dev-user",
+    "question": "Query parameter apa saja yang diterima endpoint exportHandovers dan apa nilai default format-nya?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv080",
+    "user_id": "dev-user",
+    "question": "Service method apa yang dipanggil exportHandovers dan media type apa yang dikembalikan?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv081",
+    "user_id": "dev-user",
+    "question": "Bagaimana format nama file CSV yang dihasilkan endpoint exports handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv082",
+    "user_id": "dev-user",
+    "question": "Header Content-Disposition seperti apa yang di-set oleh exportHandovers?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv083",
+    "user_id": "dev-user",
+    "question": "Mengapa export handover tidak memiliki envelope ResponseDTO?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv084",
+    "user_id": "dev-user",
+    "question": "Apakah endpoint export handover mendukung pagination, sorting, atau pencarian q?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv085",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara mengunduh dokumen BAST untuk sebuah handover draft?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv086",
+    "user_id": "dev-user",
+    "question": "Apa service method yang dipanggil endpoint downloadBASTDocument dan bagaimana response dibentuk?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv087",
+    "user_id": "dev-user",
+    "question": "Apa path lengkap endpoint download BAST beserta path param-nya?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv088",
+    "user_id": "dev-user",
+    "question": "Sebutkan tiga header yang di-set pada response download dokumen BAST.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv089",
+    "user_id": "dev-user",
+    "question": "Dari method apa saja nilai header Content-Disposition, Content-Type, dan Content-Length pada BAST diambil?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv090",
+    "user_id": "dev-user",
+    "question": "Apa saja anggota HandoverBastDocResponse yang dipakai handler downloadBASTDocument?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv091",
+    "user_id": "dev-user",
+    "question": "Bagaimana isi file BAST dikirim sebagai body response di endpoint bast-documents?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv092",
+    "user_id": "dev-user",
+    "question": "Endpoint mana saja di HandoverController yang menerima query param filter?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv093",
+    "user_id": "dev-user",
+    "question": "Apa bedanya ketersediaan q dan filter antara endpoint list paginated dan endpoint exports?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv094",
+    "user_id": "dev-user",
+    "question": "Rangkum nilai default order untuk keempat endpoint list di HandoverController.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv095",
+    "user_id": "dev-user",
+    "question": "Endpoint list mana yang default sort-nya id dan mana yang reservationNo atau submittedDate?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv096",
+    "user_id": "dev-user",
+    "question": "Sebutkan seluruh message sukses ResponseDTO yang ada di HandoverController.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv097",
+    "user_id": "dev-user",
+    "question": "Endpoint apa saja yang tidak memiliki message ResponseDTO dan mengapa?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv098",
+    "user_id": "dev-user",
+    "question": "Sebutkan operationId seluruh endpoint HandoverController.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv099",
+    "user_id": "dev-user",
+    "question": "Apa saja tag OpenAPI yang dipakai di HandoverController dan apa bedanya?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv100",
+    "user_id": "dev-user",
+    "question": "Bagaimana ringkasan pembagian endpoint GET di HandoverController berdasarkan fungsinya?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv101",
+    "user_id": "dev-user",
+    "question": "Endpoint mana yang menggunakan path parameter handoverId dan mana yang menggunakan draftId?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv102",
+    "user_id": "dev-user",
+    "question": "Apakah ada endpoint GET di HandoverController yang tidak memakai branchId? Jelaskan.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv103",
+    "user_id": "dev-user",
+    "question": "Bagaimana contoh URL lengkap untuk memanggil detail handover draft di branch tertentu?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv104",
+    "user_id": "dev-user",
+    "question": "Bagaimana contoh URL lengkap untuk generate OTP sebuah handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv105",
+    "user_id": "dev-user",
+    "question": "Bagaimana contoh URL lengkap untuk mengunduh dokumen BAST?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv106",
+    "user_id": "dev-user",
+    "question": "Bagaimana contoh URL lengkap untuk export daftar handover ke CSV?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv107",
+    "user_id": "dev-user",
+    "question": "Apa yang terjadi jika page dikirim bernilai negatif pada endpoint list handover?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv108",
+    "user_id": "dev-user",
+    "question": "Apakah endpoint list handover dan list draft memakai query param yang sama? Jelaskan.",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv109",
+    "user_id": "dev-user",
+    "question": "Bagaimana urutan pemanggilan endpoint untuk membuat draft handover lalu memproses approval-nya?",
+    "module_filter": "handover"
+  },
+  {
+    "session_id": "sess-hv110",
+    "user_id": "dev-user",
+    "question": "Bagaimana cara mengambil sertifikat baik dari handover maupun dari draft beserta perbedaan path-nya?",
+    "module_filter": "handover"
+  }
+]

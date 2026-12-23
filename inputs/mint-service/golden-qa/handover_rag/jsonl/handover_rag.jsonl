@@ -1,0 +1,2362 @@
+{
+	"id": "h01",
+	"module": "handover",
+	"category": "overview",
+	"question": "Apa base path, nama controller, dan OpenAPI tag untuk modul branch handover?",
+	"answer": "Base path modul branch handover adalah `/api/v1/mints/branches/{branchId}/handovers`, didefinisikan lewat anotasi `@Path(\"/api/v1/mints/branches/{branchId}/handovers\")` pada class `HandoverController`. OpenAPI tag-nya `Branch Handover` dengan deskripsi `Branch Handover API` (`@Tag`). Semua endpoint di dalamnya authenticated karena class dianotasi `@Authenticated` dan `@SecurityRequirement` untuk `basicAuth` serta `jwtAuth`.",
+	"endpoint": "—",
+	"source": "handover/controller/HandoverController.java (anotasi class)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"/api/v1/mints/branches/{branchId}/handovers",
+		"HandoverController",
+		"Branch Handover",
+		"Branch Handover API"
+	]
+}
+{
+	"id": "h02",
+	"module": "handover",
+	"category": "overview",
+	"question": "Endpoint apa saja yang tersedia di HandoverController?",
+	"answer": "Ada 12 endpoint handler: (1) `GET /api/v1/mints/branches/{branchId}/handovers` — Get paginated list of handovers by branch ID; (2) `GET /{handoverId}` — Get handover detail by handover ID; (3) `GET /{handoverId}/certificates` — Get paginated list of certificates by handover ID; (4) `POST /{handoverId}/otp` — Generate OTP for mint handover; (5) `GET /{handoverId}/otp/status` — Get latest OTP status for mint handover (callback); (6) `POST /{handoverId}/drafts` — Create mint handover draft by handover ID; (7) `GET /drafts` — Get paginated list of handover drafts by branch ID; (8) `GET /drafts/{draftId}` — Get handover draft detail by draft ID; (9) `GET /drafts/{draftId}/certificates` — Get paginated list of certificates by draft ID; (10) `POST /drafts/{draftId}/approvals` — Handle handover draft approval by draft ID; (11) `GET /exports` — Export mint handovers to CSV; (12) `GET /drafts/{draftId}/bast-documents` — Download BAST document by draft ID. Semua path di atas berada di bawah prefix `/api/v1/mints/branches/{branchId}/handovers`.",
+	"endpoint": "—",
+	"source": "HandoverController.java (semua method handler)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"12 endpoint handler",
+		"/{handoverId}/certificates",
+		"/{handoverId}/otp",
+		"/drafts/{draftId}/approvals",
+		"/drafts/{draftId}/bast-documents"
+	]
+}
+{
+	"id": "h03",
+	"module": "handover",
+	"category": "overview",
+	"question": "Service layer apa yang dipakai oleh HandoverController?",
+	"answer": "`HandoverController` meng-inject satu service lewat `@Inject HandoverService handoverService`. Seluruh handler di controller mendelegasikan pemrosesan ke method `HandoverService` dan membungkus hasilnya menjadi response HTTP; controller tidak mendefinisikan logika bisnis sendiri.",
+	"endpoint": "—",
+	"source": "HandoverController.java (field @Inject)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverService",
+		"@Inject",
+		"HandoverController"
+	]
+}
+{
+	"id": "h04",
+	"module": "handover",
+	"category": "overview",
+	"question": "Apakah endpoint branch handover memerlukan autentikasi?",
+	"answer": "Ya. `HandoverController` dianotasi `@Authenticated`, sehingga request tanpa kredensial valid akan ditolak. Skema keamanan yang didokumentasikan ada dua: `basicAuth` dan `jwtAuth` melalui `@SecurityRequirement` di level class.",
+	"endpoint": "semua",
+	"source": "HandoverController.java (anotasi class)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"@Authenticated",
+		"@SecurityRequirement",
+		"basicAuth",
+		"jwtAuth"
+	]
+}
+{
+	"id": "h05",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Bagaimana bentuk response standar endpoint JSON di HandoverController?",
+	"answer": "Endpoint JSON mengembalikan `RestResponse<ResponseDTO<T>>` yang dibuat dengan `ResponseDTO.success(message, data)` lalu `RestResponse.ok(...)` (HTTP 200). Contoh: `getHandoverList` mengembalikan `RestResponse<ResponseDTO<PageResponseDTO<HandoverListResponse>>>` dengan message `Handovers fetched successfully`. Pengecualian: `GET /exports` dan `GET /drafts/{draftId}/bast-documents` mengembalikan `Response` mentah, bukan `ResponseDTO`.",
+	"endpoint": "semua endpoint JSON",
+	"source": "HandoverController.java (return type handler)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"RestResponse",
+		"ResponseDTO",
+		"ResponseDTO.success",
+		"RestResponse.ok",
+		"Response"
+	]
+}
+{
+	"id": "h06",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Endpoint mana saja yang tidak memakai envelope ResponseDTO?",
+	"answer": "Ada dua endpoint yang mengembalikan `jakarta.ws.rs.core.Response` mentah, bukan `RestResponse<ResponseDTO<T>>`: (1) `GET /exports` untuk export CSV handover, dan (2) `GET /drafts/{draftId}/bast-documents` untuk download dokumen BAST. Keduanya mengatur header `Content-Disposition` secara manual.",
+	"endpoint": "GET /exports, GET /drafts/{draftId}/bast-documents",
+	"source": "HandoverController#exportHandovers, #downloadBASTDocument",
+	"should_refuse": false,
+	"expected_keywords": [
+		"exportHandovers",
+		"downloadBASTDocument",
+		"Response",
+		"Content-Disposition"
+	]
+}
+{
+	"id": "h07",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Path parameter apa saja yang dipakai HandoverController dan bertipe apa?",
+	"answer": "Ada tiga path parameter, semuanya bertipe `UUID`: `branchId` (dipakai di semua 12 endpoint), `handoverId` (dipakai di detail handover, certificates per handover, generate OTP, OTP status, dan create draft), serta `draftId` (dipakai di detail draft, certificates per draft, approvals, dan bast-documents).",
+	"endpoint": "semua",
+	"source": "HandoverController.java (@PathParam)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"branchId",
+		"handoverId",
+		"draftId",
+		"UUID"
+	]
+}
+{
+	"id": "h08",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Berapa jumlah endpoint GET dan POST di HandoverController?",
+	"answer": "Ada 9 endpoint `GET` dan 3 endpoint `POST`. Tiga endpoint `POST` adalah `POST /{handoverId}/otp` (generate OTP), `POST /{handoverId}/drafts` (create draft), dan `POST /drafts/{draftId}/approvals` (handle approval draft). Sisanya adalah endpoint `GET`.",
+	"endpoint": "semua",
+	"source": "HandoverController.java (anotasi @GET/@POST)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"9 endpoint GET",
+		"3 endpoint POST",
+		"/{handoverId}/otp",
+		"/{handoverId}/drafts",
+		"/drafts/{draftId}/approvals"
+	]
+}
+{
+	"id": "h09",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Endpoint mana saja yang punya pagination dan apa nilai default-nya?",
+	"answer": "Ada 4 endpoint paginated, semuanya memakai query param `page` (default 0), `size` (default 10), `sort`, `order`, `filter`, dan `q`: (1) `GET /handovers` — sort default `reservationNo`, order default `desc`; (2) `GET /{handoverId}/certificates` — sort default `id`, order default `asc`; (3) `GET /drafts` — sort default `submittedDate`, order default `desc`; (4) `GET /drafts/{draftId}/certificates` — sort default `id`, order default `asc`.",
+	"endpoint": "GET /, GET /{handoverId}/certificates, GET /drafts, GET /drafts/{draftId}/certificates",
+	"source": "HandoverController.java (method paginated)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"page",
+		"size",
+		"sort",
+		"order",
+		"reservationNo",
+		"submittedDate"
+	]
+}
+{
+	"id": "h10",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Endpoint mana yang menerima request body dan bagaimana validasinya?",
+	"answer": "Ada dua endpoint yang menerima request body: `POST /{handoverId}/drafts` dengan body `CreateHandoverDraftRequest` dan `POST /drafts/{draftId}/approvals` dengan body `HandleHandoverApprovalRequest`. Keduanya dianotasi `@Valid`, sehingga bean validation dijalankan sebelum service dipanggil. Detail field masing-masing DTO tidak didefinisikan di dalam HandoverController.",
+	"endpoint": "POST /{handoverId}/drafts, POST /drafts/{draftId}/approvals",
+	"source": "HandoverController#createHandoverDraft, #handleHandoverApproval",
+	"should_refuse": false,
+	"expected_keywords": [
+		"CreateHandoverDraftRequest",
+		"HandleHandoverApprovalRequest",
+		"@Valid"
+	]
+}
+{
+	"id": "h11",
+	"module": "handover",
+	"category": "handover-list",
+	"question": "Bagaimana cara mengambil daftar handover untuk satu branch?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers` dengan `branchId` bertipe UUID. Query param: `page` (default 0), `size` (default 10), `sort` (default `reservationNo`), `order` (default `desc`), `filter`, dan `q`. Response-nya `RestResponse<ResponseDTO<PageResponseDTO<HandoverListResponse>>>` dengan message `Handovers fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers",
+	"source": "HandoverController#getHandoverList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"Handovers fetched successfully",
+		"HandoverListResponse",
+		"PageResponseDTO",
+		"reservationNo"
+	]
+}
+{
+	"id": "h12",
+	"module": "handover",
+	"category": "handover-list",
+	"question": "Apa nilai default sort dan order pada endpoint list handover?",
+	"answer": "`sort` default `reservationNo` (`@DefaultValue(\"reservationNo\")`) dan `order` default `desc` (`@DefaultValue(\"desc\")`). Method handler-nya adalah `HandoverController#getHandoverList` dengan operation summary `Get paginated list of handovers by branch ID`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers",
+	"source": "HandoverController#getHandoverList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"reservationNo",
+		"desc",
+		"getHandoverList",
+		"Get paginated list of handovers by branch ID"
+	]
+}
+{
+	"id": "h13",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Bagaimana batasan parameter pagination di endpoint list HandoverController?",
+	"answer": "Semua endpoint list memakai `page` dengan `@DefaultValue(\"0\")` dan `@Min(0)`, serta `size` dengan `@DefaultValue(\"10\")`, `@Min(1)`, dan `@Max(100)`. Artinya `page` tidak boleh negatif dan `size` dibatasi 1–100. Parameter `filter` dan `q` bertipe String tanpa default. Nilai-nilai tersebut diteruskan ke `HandoverService`.",
+	"endpoint": "semua endpoint list",
+	"source": "HandoverController.java (@QueryParam)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"@DefaultValue(\"0\")",
+		"@Min(0)",
+		"@DefaultValue(\"10\")",
+		"@Min(1)",
+		"@Max(100)"
+	]
+}
+{
+	"id": "h14",
+	"module": "handover",
+	"category": "handover-list",
+	"question": "Field/DTO apa yang dipakai pada response list handover?",
+	"answer": "Handler `getHandoverList` mengembalikan `PageResponseDTO<HandoverListResponse>` di dalam `ResponseDTO` dan `RestResponse`, dengan message `Handovers fetched successfully`. Controller hanya menyebut tipe `HandoverListResponse`; daftar field di dalam DTO tersebut berada di file DTO `handover/dto/response/HandoverListResponse.java` dan tidak tampak di controller.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers",
+	"source": "HandoverController#getHandoverList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverListResponse",
+		"PageResponseDTO",
+		"Handovers fetched successfully"
+	]
+}
+{
+	"id": "h15",
+	"module": "handover",
+	"category": "handover-detail",
+	"question": "Bagaimana cara mengambil detail satu handover?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}` dengan path param `branchId` dan `handoverId` bertipe UUID. Endpoint ini tidak menerima query param maupun body. Response-nya `RestResponse<ResponseDTO<HandoverDetailResponse>>` dengan message `Handover fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}",
+	"source": "HandoverController#getHandoverDetail",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverDetailResponse",
+		"Handover fetched successfully",
+		"handoverId",
+		"getHandoverDetail"
+	]
+}
+{
+	"id": "h16",
+	"module": "handover",
+	"category": "handover-detail",
+	"question": "Apa response DTO dan message dari endpoint detail handover?",
+	"answer": "Endpoint `getHandoverDetail` (`Get handover detail by handover ID`) mengembalikan `ResponseDTO<HandoverDetailResponse>` dengan message `Handover fetched successfully`. Service yang dipanggil adalah `handoverService.getHandoverDetail(branchId, handoverId)`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}",
+	"source": "HandoverController#getHandoverDetail",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverDetailResponse",
+		"Handover fetched successfully",
+		"getHandoverDetail"
+	]
+}
+{
+	"id": "h17",
+	"module": "handover",
+	"category": "certificate",
+	"question": "Bagaimana cara mengambil daftar sertifikat untuk satu handover?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/certificates` dengan UUID `branchId` dan `handoverId`. Query param: `page` (default 0), `size` (default 10), `sort` (default `id`), `order` (default `asc`), `filter`, dan `q`. Response `RestResponse<ResponseDTO<PageResponseDTO<CertificateListResponse>>>` dengan message `Certificates fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/certificates",
+	"source": "HandoverController#getCertificatesByHandoverId",
+	"should_refuse": false,
+	"expected_keywords": [
+		"CertificateListResponse",
+		"Certificates fetched successfully",
+		"id",
+		"asc"
+	]
+}
+{
+	"id": "h18",
+	"module": "handover",
+	"category": "certificate",
+	"question": "Apa DTO dan message response untuk endpoint certificates?",
+	"answer": "Endpoint `getCertificatesByHandoverId` dan `getCertificatesByDraftId` sama-sama mengembalikan `PageResponseDTO<CertificateListResponse>` dengan message `Certificates fetched successfully`. Bedanya, yang pertama memakai path param `handoverId` dan yang kedua memakai `draftId`.",
+	"endpoint": "GET /{handoverId}/certificates, GET /drafts/{draftId}/certificates",
+	"source": "HandoverController#getCertificatesByHandoverId, #getCertificatesByDraftId",
+	"should_refuse": false,
+	"expected_keywords": [
+		"CertificateListResponse",
+		"Certificates fetched successfully",
+		"handoverId",
+		"draftId"
+	]
+}
+{
+	"id": "h19",
+	"module": "handover",
+	"category": "certificate",
+	"question": "Apa beda default sorting antara list handover dan list sertifikat?",
+	"answer": "List handover (`GET /handovers`) memakai default `sort=reservationNo` dan `order=desc`. List sertifikat (`GET /{handoverId}/certificates` maupun `GET /drafts/{draftId}/certificates`) memakai default `sort=id` dan `order=asc`.",
+	"endpoint": "GET /, GET /{handoverId}/certificates, GET /drafts/{draftId}/certificates",
+	"source": "HandoverController#getHandoverList, #getCertificatesByHandoverId, #getCertificatesByDraftId",
+	"should_refuse": false,
+	"expected_keywords": [
+		"reservationNo",
+		"submittedDate",
+		"sort",
+		"order",
+		"id",
+		"asc"
+	]
+}
+{
+	"id": "h20",
+	"module": "handover",
+	"category": "otp",
+	"question": "Bagaimana cara generate OTP untuk handover?",
+	"answer": "Panggil `POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp` dengan path param `branchId` dan `handoverId` bertipe UUID. Method `generateOTP` tidak menerima request body maupun query param. Response-nya `RestResponse<ResponseDTO<HandoverOTPResponse>>` dengan message `OTP generated successfully`.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp",
+	"source": "HandoverController#generateOTP",
+	"should_refuse": false,
+	"expected_keywords": [
+		"generateOTP",
+		"HandoverOTPResponse",
+		"OTP generated successfully",
+		"/otp"
+	]
+}
+{
+	"id": "h21",
+	"module": "handover",
+	"category": "otp",
+	"question": "Bagaimana cara mengambil status OTP terakhir untuk handover?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp/status` dengan path param `branchId` dan `handoverId` bertipe UUID. Operation summary-nya `Get latest OTP status for mint handover (callback)`. Response `RestResponse<ResponseDTO<HandoverOTPStatusResponse>>` dengan message `OTP status fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp/status",
+	"source": "HandoverController#getHandoverOtpStatus",
+	"should_refuse": false,
+	"expected_keywords": [
+		"getHandoverOtpStatus",
+		"HandoverOTPStatusResponse",
+		"OTP status fetched successfully",
+		"/otp/status"
+	]
+}
+{
+	"id": "h22",
+	"module": "handover",
+	"category": "otp",
+	"question": "Apa perbedaan endpoint generate OTP dan OTP status?",
+	"answer": "Generate OTP memakai `POST /{handoverId}/otp` (method `generateOTP`, message `OTP generated successfully`, response `HandoverOTPResponse`), sedangkan OTP status memakai `GET /{handoverId}/otp/status` (method `getHandoverOtpStatus`, message `OTP status fetched successfully`, response `HandoverOTPStatusResponse`). Keduanya menerima path param `branchId` dan `handoverId` bertipe UUID dan tidak menerima request body.",
+	"endpoint": "POST /{handoverId}/otp, GET /{handoverId}/otp/status",
+	"source": "HandoverController#generateOTP, #getHandoverOtpStatus",
+	"should_refuse": false,
+	"expected_keywords": [
+		"generateOTP",
+		"getHandoverOtpStatus",
+		"HandoverOTPResponse",
+		"HandoverOTPStatusResponse"
+	]
+}
+{
+	"id": "h23",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Bagaimana cara membuat draft handover?",
+	"answer": "Panggil `POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/drafts` dengan path param `branchId` dan `handoverId` bertipe UUID serta body `CreateHandoverDraftRequest`. Response-nya `RestResponse<ResponseDTO<HandoverDraftCreatedResponse>>` dengan message `Handover draft created successfully`.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/drafts",
+	"source": "HandoverController#createHandoverDraft",
+	"should_refuse": false,
+	"expected_keywords": [
+		"createHandoverDraft",
+		"CreateHandoverDraftRequest",
+		"HandoverDraftCreatedResponse",
+		"Handover draft created successfully"
+	]
+}
+{
+	"id": "h24",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Apakah body create handover draft divalidasi?",
+	"answer": "Ya. Parameter `CreateHandoverDraftRequest request` pada `createHandoverDraft` dianotasi `@Valid`, sehingga validasi bean dijalankan. Controller hanya mendeklarasikan tipe DTO dan anotasi `@Valid`; aturan validasi per field berada di class `CreateHandoverDraftRequest` yang tidak ditampilkan di HandoverController.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/drafts",
+	"source": "HandoverController#createHandoverDraft",
+	"should_refuse": false,
+	"expected_keywords": [
+		"CreateHandoverDraftRequest",
+		"@Valid",
+		"createHandoverDraft"
+	]
+}
+{
+	"id": "h25",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Bagaimana cara melihat daftar draft handover pada satu branch?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/drafts` dengan path param `branchId` bertipe UUID. Query param: `page` (default 0), `size` (default 10), `sort` (default `submittedDate`), `order` (default `desc`), `filter`, dan `q`. Response `RestResponse<ResponseDTO<PageResponseDTO<HandoverDraftListResponse>>>` dengan message `Handover drafts fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts",
+	"source": "HandoverController#getHandoverDraftList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverDraftListResponse",
+		"Handover drafts fetched successfully",
+		"submittedDate",
+		"desc"
+	]
+}
+{
+	"id": "h26",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Apa default sorting dan message response list handover draft?",
+	"answer": "List handover draft memakai default `sort=submittedDate` dan `order=desc`. Message suksesnya `Handover drafts fetched successfully` dengan data `PageResponseDTO<HandoverDraftListResponse>`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts",
+	"source": "HandoverController#getHandoverDraftList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"submittedDate",
+		"Handover drafts fetched successfully",
+		"HandoverDraftListResponse"
+	]
+}
+{
+	"id": "h27",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Bagaimana cara mengambil detail satu handover draft?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}` dengan path param `branchId` dan `draftId` bertipe UUID. Endpoint ini tidak memakai query param. Response `RestResponse<ResponseDTO<HandoverDraftDetailResponse>>` dengan message `Handover draft fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}",
+	"source": "HandoverController#getHandoverDraftDetail",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverDraftDetailResponse",
+		"Handover draft fetched successfully",
+		"draftId",
+		"getHandoverDraftDetail"
+	]
+}
+{
+	"id": "h28",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Apa response DTO dan message untuk detail handover draft?",
+	"answer": "Endpoint `getHandoverDraftDetail` (`Get handover draft detail by draft ID`) memanggil `handoverService.getHandoverDraftDetail(branchId, draftId)` dan mengembalikan `ResponseDTO<HandoverDraftDetailResponse>` dengan message `Handover draft fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}",
+	"source": "HandoverController#getHandoverDraftDetail",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverDraftDetailResponse",
+		"Handover draft fetched successfully",
+		"getHandoverDraftDetail"
+	]
+}
+{
+	"id": "h29",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Bagaimana cara mengambil daftar sertifikat untuk satu handover draft?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/certificates` dengan path param `branchId` dan `draftId` bertipe UUID. Query param: `page` (default 0), `size` (default 10), `sort` (default `id`), `order` (default `asc`), `filter`, dan `q`. Response `RestResponse<ResponseDTO<PageResponseDTO<CertificateListResponse>>>` dengan message `Certificates fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/certificates",
+	"source": "HandoverController#getCertificatesByDraftId",
+	"should_refuse": false,
+	"expected_keywords": [
+		"CertificateListResponse",
+		"Certificates fetched successfully",
+		"getCertificatesByDraftId",
+		"draftId"
+	]
+}
+{
+	"id": "h30",
+	"module": "handover",
+	"category": "handover-approval",
+	"question": "Bagaimana cara memproses approval handover draft?",
+	"answer": "Panggil `POST /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/approvals` dengan path param `branchId` dan `draftId` bertipe UUID serta body `HandleHandoverApprovalRequest`. Response `RestResponse<ResponseDTO<HandoverDraftApprovalResponse>>` dengan message `Handover draft approval handled successfully`.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/approvals",
+	"source": "HandoverController#handleHandoverApproval",
+	"should_refuse": false,
+	"expected_keywords": [
+		"handleHandoverApproval",
+		"HandleHandoverApprovalRequest",
+		"HandoverDraftApprovalResponse",
+		"Handover draft approval handled successfully"
+	]
+}
+{
+	"id": "h31",
+	"module": "handover",
+	"category": "handover-approval",
+	"question": "Apakah request body approval handover draft divalidasi?",
+	"answer": "Ya. Parameter `HandleHandoverApprovalRequest request` pada `handleHandoverApproval` dianotasi `@Valid`, sehingga validasi bean dijalankan sebelum `handoverService.handleHandoverApproval(branchId, draftId, request)` dipanggil. Field dan nilai enum/aksi yang valid tidak terlihat di HandoverController.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/approvals",
+	"source": "HandoverController#handleHandoverApproval",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandleHandoverApprovalRequest",
+		"@Valid",
+		"handleHandoverApproval"
+	]
+}
+{
+	"id": "h32",
+	"module": "handover",
+	"category": "export",
+	"question": "Bagaimana cara export daftar handover ke CSV?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/exports` dengan path param `branchId` bertipe UUID serta query param `filter` (opsional) dan `format` (default `CSV`, tipe enum `ExportFormat`). Handler memanggil `handoverService.exportHandoversToCsv(branchId, filter, format)` dan mengembalikan `Response` dengan media type `text/csv`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/exports",
+	"source": "HandoverController#exportHandovers",
+	"should_refuse": false,
+	"expected_keywords": [
+		"exportHandovers",
+		"exportHandoversToCsv",
+		"ExportFormat",
+		"CSV",
+		"text/csv"
+	]
+}
+{
+	"id": "h33",
+	"module": "handover",
+	"category": "export",
+	"question": "Apa nama file dan header Content-Disposition pada export handover?",
+	"answer": "Handler `exportHandovers` membuat nama file `\"mint-handovers-\" + LocalDate.now() + \".csv\"` lalu mengirim header `Content-Disposition: attachment; filename=\"<nama-file>.csv\"` (contoh format: `mint-handovers-2026-12-21.csv` mengikuti tanggal server saat request). Response memakai `Response.ok(output, \"text/csv\")`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/exports",
+	"source": "HandoverController#exportHandovers",
+	"should_refuse": false,
+	"expected_keywords": [
+		"mint-handovers-",
+		"LocalDate.now()",
+		"Content-Disposition",
+		"attachment",
+		"text/csv"
+	]
+}
+{
+	"id": "h34",
+	"module": "handover",
+	"category": "export",
+	"question": "Apakah export handover memakai envelope ResponseDTO atau pagination?",
+	"answer": "Tidak. `exportHandovers` mengembalikan `jakarta.ws.rs.core.Response` mentah berisi output CSV dari service, bukan `RestResponse<ResponseDTO<T>>`. Endpoint ini hanya menerima query `filter` dan `format`; tidak ada `page`, `size`, `sort`, `order`, maupun `q`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/exports",
+	"source": "HandoverController#exportHandovers",
+	"should_refuse": false,
+	"expected_keywords": [
+		"exportHandovers",
+		"Response",
+		"filter",
+		"format",
+		"page"
+	]
+}
+{
+	"id": "h35",
+	"module": "handover",
+	"category": "bast",
+	"question": "Bagaimana cara download dokumen BAST untuk handover draft?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents` dengan path param `branchId` dan `draftId` bertipe UUID. Handler `downloadBASTDocument` memanggil `handoverService.downloadBASTDocument(branchId, draftId)` lalu mengembalikan `Response.ok(response.data())` dengan header `Content-Disposition`, `Content-Type`, dan `Content-Length`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents",
+	"source": "HandoverController#downloadBASTDocument",
+	"should_refuse": false,
+	"expected_keywords": [
+		"downloadBASTDocument",
+		"bast-documents",
+		"HandoverBastDocResponse",
+		"Content-Disposition"
+	]
+}
+{
+	"id": "h36",
+	"module": "handover",
+	"category": "bast",
+	"question": "Header apa saja yang di-set saat download dokumen BAST?",
+	"answer": "Ada tiga header yang di-set dari `HandoverBastDocResponse`: `Content-Disposition: attachment; filename=\"<response.filename()>\"`, `Content-Type: <response.contentType()>`, dan `Content-Length: <response.size()>`. Body response adalah `response.data()`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents",
+	"source": "HandoverController#downloadBASTDocument",
+	"should_refuse": false,
+	"expected_keywords": [
+		"Content-Disposition",
+		"Content-Type",
+		"Content-Length",
+		"response.data()",
+		"response.filename()"
+	]
+}
+{
+	"id": "h37",
+	"module": "handover",
+	"category": "bast",
+	"question": "Field apa saja yang disediakan HandoverBastDocResponse untuk download BAST?",
+	"answer": "Handler `downloadBASTDocument` menggunakan empat anggota `HandoverBastDocResponse`: `data()` untuk isi file yang dikirim sebagai body response, `filename()` untuk nama file di header `Content-Disposition`, `contentType()` untuk header `Content-Type`, dan `size()` untuk header `Content-Length`. DTO ini dihasilkan oleh `HandoverService#downloadBASTDocument`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents",
+	"source": "HandoverController#downloadBASTDocument",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverBastDocResponse",
+		"data()",
+		"filename()",
+		"contentType()",
+		"size()"
+	]
+}
+{
+	"id": "h38",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Endpoint mana saja yang menerima query param filter dan q?",
+	"answer": "Semua endpoint list paginated menerima `filter` dan `q` bertipe String: (1) `GET /handovers`; (2) `GET /{handoverId}/certificates`; (3) `GET /drafts`; (4) `GET /drafts/{draftId}/certificates`. Selain itu, `filter` juga diterima oleh `GET /exports`, tetapi endpoint tersebut tidak menerima `q`.",
+	"endpoint": "GET /, GET /{handoverId}/certificates, GET /drafts, GET /drafts/{draftId}/certificates, GET /exports",
+	"source": "HandoverController.java (@QueryParam)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"filter",
+		"q",
+		"/certificates",
+		"/drafts",
+		"/exports"
+	]
+}
+{
+	"id": "h39",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Bagaimana ringkasan nilai default order di semua endpoint list?",
+	"answer": "List handover (`GET /handovers`) dan list draft (`GET /drafts`) memakai default `order=desc`. List sertifikat per handover (`GET /{handoverId}/certificates`) dan list sertifikat per draft (`GET /drafts/{draftId}/certificates`) memakai default `order=asc`. Semua endpoint list juga menerima `order` sebagai query param String.",
+	"endpoint": "semua endpoint list",
+	"source": "HandoverController.java (@DefaultValue order)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"desc",
+		"asc",
+		"order",
+		"GET /handovers",
+		"certificates"
+	]
+}
+{
+	"id": "h40",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Sebutkan message sukses ResponseDTO untuk setiap endpoint HandoverController.",
+	"answer": "Message sukses per endpoint: list handover `Handovers fetched successfully`; detail handover `Handover fetched successfully`; list sertifikat `Certificates fetched successfully` (dipakai di endpoint sertifikat per handover dan per draft); generate OTP `OTP generated successfully`; status OTP `OTP status fetched successfully`; create draft `Handover draft created successfully`; list draft `Handover drafts fetched successfully`; detail draft `Handover draft fetched successfully`; approval draft `Handover draft approval handled successfully`. Endpoint `GET /exports` dan `GET /drafts/{draftId}/bast-documents` tidak memakai `ResponseDTO`, sehingga tidak memiliki message tersebut.",
+	"endpoint": "semua",
+	"source": "HandoverController.java (ResponseDTO.success)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"Handovers fetched successfully",
+		"Handover fetched successfully",
+		"Handover draft created successfully",
+		"Handover draft approval handled successfully"
+	]
+}
+{
+	"id": "h41",
+	"module": "handover",
+	"category": "overview",
+	"question": "Sebutkan base path lengkap modul branch handover beserta anotasi @Path yang mendefinisikannya.",
+	"answer": "Base path modul branch handover adalah `/api/v1/mints/branches/{branchId}/handovers`, didefinisikan lewat anotasi `@Path(\"/api/v1/mints/branches/{branchId}/handovers\")` pada class `HandoverController`.",
+	"endpoint": "—",
+	"source": "handover/controller/HandoverController.java (anotasi class @Path)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"/api/v1/mints/branches/{branchId}/handovers",
+		"@Path",
+		"HandoverController"
+	]
+}
+{
+	"id": "h42",
+	"module": "handover",
+	"category": "overview",
+	"question": "Apa nama class controller dan OpenAPI tag untuk modul branch handover?",
+	"answer": "Class controller-nya bernama `HandoverController`. OpenAPI tag controller-nya `Branch Handover` dengan deskripsi `Branch Handover API` (`@Tag`), sedangkan tag operasi yang dipakai untuk modul RAG adalah `handover`.",
+	"endpoint": "—",
+	"source": "handover/controller/HandoverController.java (anotasi class @Tag)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverController",
+		"Branch Handover",
+		"Branch Handover API",
+		"handover"
+	]
+}
+{
+	"id": "h43",
+	"module": "handover",
+	"category": "overview",
+	"question": "Bagaimana status autentikasi endpoint di HandoverController dan skema keamanan apa yang didokumentasikan?",
+	"answer": "Semua endpoint di `HandoverController` bersifat authenticated karena class dianotasi `@Authenticated`. Skema keamanan yang didokumentasikan lewat `@SecurityRequirement` di level class ada dua: `basicAuth` dan `jwtAuth`.",
+	"endpoint": "semua",
+	"source": "HandoverController.java (@Authenticated, @SecurityRequirement)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"@Authenticated",
+		"@SecurityRequirement",
+		"basicAuth",
+		"jwtAuth"
+	]
+}
+{
+	"id": "h44",
+	"module": "handover",
+	"category": "overview",
+	"question": "Tuliskan seluruh endpoint handler yang ada di dalam HandoverController lengkap dengan method HTTP-nya.",
+	"answer": "Ada 12 endpoint handler: 9 endpoint GET dan 3 endpoint POST, yaitu `getHandoverList` (GET /), `getHandoverDetail` (GET /{handoverId}), `getCertificatesByHandoverId` (GET /{handoverId}/certificates), `generateOTP` (POST /{handoverId}/otp), `getHandoverOtpStatus` (GET /{handoverId}/otp/status), `createHandoverDraft` (POST /{handoverId}/drafts), `getHandoverDraftList` (GET /drafts), `getHandoverDraftDetail` (GET /drafts/{draftId}), `getCertificatesByDraftId` (GET /drafts/{draftId}/certificates), `handleHandoverApproval` (POST /drafts/{draftId}/approvals), `exportHandovers` (GET /exports), dan `downloadBASTDocument` (GET /drafts/{draftId}/bast-documents).",
+	"endpoint": "—",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"12 endpoint handler",
+		"9 endpoint GET",
+		"3 endpoint POST",
+		"/drafts/{draftId}/bast-documents"
+	]
+}
+{
+	"id": "h45",
+	"module": "handover",
+	"category": "overview",
+	"question": "Berapa jumlah endpoint di HandoverController dan apa saja operationId-nya?",
+	"answer": "Jumlahnya 12 endpoint handler. operationId masing-masing: `getHandoverList`, `getHandoverDetail`, `getCertificatesByHandoverId`, `generateOTP`, `getHandoverOtpStatus`, `createHandoverDraft`, `getHandoverDraftList`, `getHandoverDraftDetail`, `getCertificatesByDraftId`, `handleHandoverApproval`, `exportHandovers`, dan `downloadBASTDocument`.",
+	"endpoint": "—",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"12 endpoint handler",
+		"getHandoverList",
+		"getCertificatesByHandoverId",
+		"createHandoverDraft"
+	]
+}
+{
+	"id": "h46",
+	"module": "handover",
+	"category": "overview",
+	"question": "Sebutkan 12 endpoint HandoverController beserta path relatifnya terhadap base path.",
+	"answer": "Relatif terhadap base path `/api/v1/mints/branches/{branchId}/handovers`, ke-12 endpoint-nya: (1) `GET /`; (2) `GET /{handoverId}`; (3) `GET /{handoverId}/certificates`; (4) `POST /{handoverId}/otp`; (5) `GET /{handoverId}/otp/status`; (6) `POST /{handoverId}/drafts`; (7) `GET /drafts`; (8) `GET /drafts/{draftId}`; (9) `GET /drafts/{draftId}/certificates`; (10) `POST /drafts/{draftId}/approvals`; (11) `GET /exports`; (12) `GET /drafts/{draftId}/bast-documents`.",
+	"endpoint": "—",
+	"source": "HandoverController.java (relatif terhadap base path)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"GET /drafts",
+		"POST /{handoverId}/otp",
+		"GET /exports",
+		"/drafts/{draftId}/approvals"
+	]
+}
+{
+	"id": "h47",
+	"module": "handover",
+	"category": "overview",
+	"question": "Bagaimana HandoverController mengakses HandoverService dan apakah controller menyimpan logika bisnis?",
+	"answer": "`HandoverController` meng-inject service lewat `@Inject HandoverService handoverService`. Controller tidak menyimpan business logic sendiri; seluruh handler mendelegasikan pemrosesan ke `HandoverService` lalu membungkus hasilnya menjadi response HTTP.",
+	"endpoint": "—",
+	"source": "HandoverController.java (@Inject)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"@Inject HandoverService handoverService",
+		"HandoverService",
+		"tidak menyimpan business logic"
+	]
+}
+{
+	"id": "h48",
+	"module": "handover",
+	"category": "overview",
+	"question": "Service apa yang di-inject ke HandoverController, dan apa perannya?",
+	"answer": "Hanya satu service yang di-inject, yaitu `HandoverService` lewat `@Inject HandoverService handoverService`. Perannya memproses seluruh logika bisnis handler (controller mendelegasikan ke method `HandoverService`), sementara controller hanya membungkus hasilnya menjadi response HTTP.",
+	"endpoint": "—",
+	"source": "HandoverController.java (@Inject)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverService",
+		"@Inject",
+		"mendelegasikan"
+	]
+}
+{
+	"id": "h49",
+	"module": "handover",
+	"category": "overview",
+	"question": "Apakah endpoint branch handover bisa diakses tanpa autentikasi? Jelaskan.",
+	"answer": "Tidak bisa. `HandoverController` dianotasi `@Authenticated`, sehingga setiap endpoint mewajibkan autentikasi dengan kredensial valid melalui skema `basicAuth` atau `jwtAuth` (`@SecurityRequirement` di level class).",
+	"endpoint": "semua",
+	"source": "HandoverController.java (@Authenticated)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"@Authenticated",
+		"@SecurityRequirement",
+		"basicAuth",
+		"jwtAuth"
+	]
+}
+{
+	"id": "h50",
+	"module": "handover",
+	"category": "overview",
+	"question": "Skema autentikasi apa saja yang ditulis lewat @SecurityRequirement pada HandoverController?",
+	"answer": "`@SecurityRequirement` di level class `HandoverController` mendokumentasikan dua skema: `basicAuth` dan `jwtAuth`.",
+	"endpoint": "semua",
+	"source": "HandoverController.java (@SecurityRequirement)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"@SecurityRequirement",
+		"basicAuth",
+		"jwtAuth"
+	]
+}
+{
+	"id": "h51",
+	"module": "handover",
+	"category": "overview",
+	"question": "Jika request ke endpoint handover tidak membawa kredensial valid, apa yang terjadi dan mengapa?",
+	"answer": "Request tersebut ditolak karena `HandoverController` dianotasi `@Authenticated`. Endpoint hanya dapat diakses dengan kredensial sesuai skema yang didokumentasikan: `basicAuth` atau `jwtAuth` lewat `@SecurityRequirement`.",
+	"endpoint": "semua",
+	"source": "HandoverController.java (@Authenticated, @SecurityRequirement)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"@Authenticated",
+		"basicAuth",
+		"jwtAuth"
+	]
+}
+{
+	"id": "h52",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Bagaimana pola pembungkusan response sukses pada endpoint JSON di HandoverController?",
+	"answer": "Endpoint JSON mengembalikan `RestResponse<ResponseDTO<T>>` yang dibuat dengan `ResponseDTO.success(message, data)` lalu `RestResponse.ok(...)` (HTTP 200). Pengecualiannya `GET /exports` dan `GET /drafts/{draftId}/bast-documents` yang mengembalikan `Response` mentah.",
+	"endpoint": "semua endpoint JSON",
+	"source": "HandoverController.java (ResponseDTO.success, RestResponse.ok)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"RestResponse",
+		"ResponseDTO.success",
+		"RestResponse.ok",
+		"HTTP 200"
+	]
+}
+{
+	"id": "h53",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Jelaskan struktur RestResponse<ResponseDTO<T>> yang dipakai HandoverController beserta method pembentuknya.",
+	"answer": "Strukturnya berlapis: `RestResponse` membungkus `ResponseDTO<T>`, dan `ResponseDTO` membungkus data (DTO tunggal atau `PageResponseDTO`). Pembentuknya `ResponseDTO.success(message, data)` untuk envelope lalu `RestResponse.ok(...)` untuk response HTTP 200.",
+	"endpoint": "semua endpoint JSON",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"RestResponse<ResponseDTO<T>>",
+		"ResponseDTO.success",
+		"RestResponse.ok"
+	]
+}
+{
+	"id": "h54",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Bagaimana status HTTP dan bentuk body response sukses standar di endpoint handover?",
+	"answer": "Response sukses standar berstatus HTTP 200 dan berbentuk `RestResponse<ResponseDTO<T>>`, dibuat dengan `ResponseDTO.success(message, data)` lalu `RestResponse.ok(...)`.",
+	"endpoint": "semua endpoint JSON",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HTTP 200",
+		"RestResponse.ok",
+		"ResponseDTO.success"
+	]
+}
+{
+	"id": "h55",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Endpoint mana yang mengembalikan Response mentah dan tidak membungkus data dengan ResponseDTO?",
+	"answer": "Ada dua endpoint yang mengembalikan `Response` mentah, bukan `RestResponse<ResponseDTO<T>>`: `GET /exports` (handler `exportHandovers`, output CSV) dan `GET /drafts/{draftId}/bast-documents` (handler `downloadBASTDocument`, file BAST). Keduanya mengatur header `Content-Disposition` secara manual.",
+	"endpoint": "GET /exports, GET /drafts/{draftId}/bast-documents",
+	"source": "HandoverController#exportHandovers, #downloadBASTDocument",
+	"should_refuse": false,
+	"expected_keywords": [
+		"downloadBASTDocument",
+		"Response",
+		"ResponseDTO",
+		"GET /exports"
+	]
+}
+{
+	"id": "h56",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Selain endpoint JSON standar, endpoint apa saja yang mengatur header secara manual di HandoverController?",
+	"answer": "`exportHandovers` (GET /exports) dan `downloadBASTDocument` (GET /drafts/{draftId}/bast-documents). Keduanya mengembalikan `Response` mentah dan men-set header sendiri: export men-set `Content-Disposition` dan media type `text/csv`; download BAST men-set `Content-Disposition`, `Content-Type`, dan `Content-Length`.",
+	"endpoint": "GET /exports, GET /drafts/{draftId}/bast-documents",
+	"source": "HandoverController#exportHandovers, #downloadBASTDocument",
+	"should_refuse": false,
+	"expected_keywords": [
+		"Content-Disposition",
+		"exportHandovers",
+		"downloadBASTDocument"
+	]
+}
+{
+	"id": "h57",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Sebutkan seluruh path parameter yang ada di HandoverController beserta tipe datanya.",
+	"answer": "Ada tiga path parameter, semuanya bertipe `UUID`: `branchId`, `handoverId`, dan `draftId`.",
+	"endpoint": "semua",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"branchId",
+		"handoverId",
+		"draftId",
+		"UUID"
+	]
+}
+{
+	"id": "h58",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Path parameter mana yang dipakai di endpoint detail handover dan endpoint draft?",
+	"answer": "Endpoint detail handover (dan endpoint lain berbasis handover) memakai `branchId` + `handoverId`; endpoint draft memakai `branchId` + `draftId`. Keduanya bertipe `UUID`; `branchId` sendiri dipakai di semua 12 endpoint.",
+	"endpoint": "GET /{handoverId}, GET /drafts/{draftId}",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"handoverId",
+		"draftId",
+		"branchId",
+		"UUID"
+	]
+}
+{
+	"id": "h59",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Apakah branchId dipakai di semua endpoint handover? Jelaskan.",
+	"answer": "Ya. `branchId` bertipe `UUID` dan dipakai di semua 12 endpoint, karena seluruh path berada di bawah prefix `/api/v1/mints/branches/{branchId}/handovers`.",
+	"endpoint": "semua",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"branchId",
+		"12 endpoint",
+		"UUID"
+	]
+}
+{
+	"id": "h60",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Berapa banyak endpoint GET dan POST di HandoverController, dan sebutkan endpoint POST-nya.",
+	"answer": "Ada 9 endpoint `GET` dan 3 endpoint `POST`. Tiga endpoint POST-nya: `POST /{handoverId}/otp` (`generateOTP`), `POST /{handoverId}/drafts` (`createHandoverDraft`), dan `POST /drafts/{draftId}/approvals` (`handleHandoverApproval`).",
+	"endpoint": "semua",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"9 endpoint GET",
+		"3 endpoint POST",
+		"/{handoverId}/otp",
+		"/drafts/{draftId}/approvals"
+	]
+}
+{
+	"id": "h61",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Apa saja tiga endpoint POST di HandoverController beserta fungsinya?",
+	"answer": "Tiga endpoint POST: (1) `POST /{handoverId}/otp` untuk generate OTP handover; (2) `POST /{handoverId}/drafts` untuk membuat draft handover (body `CreateHandoverDraftRequest`); (3) `POST /drafts/{draftId}/approvals` untuk memproses approval draft (body `HandleHandoverApprovalRequest`).",
+	"endpoint": "POST /{handoverId}/otp, POST /{handoverId}/drafts, POST /drafts/{draftId}/approvals",
+	"source": "HandoverController#generateOTP, #createHandoverDraft, #handleHandoverApproval",
+	"should_refuse": false,
+	"expected_keywords": [
+		"POST /{handoverId}/otp",
+		"POST /{handoverId}/drafts",
+		"POST /drafts/{draftId}/approvals"
+	]
+}
+{
+	"id": "h62",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Sebutkan endpoint yang mendukung pagination di HandoverController beserta default sort dan order-nya.",
+	"answer": "Ada 4 endpoint paginated yang semuanya memakai `page`, `size`, `sort`, `order`, `filter`, `q`: `GET /handovers` (sort default `reservationNo`, order `desc`); `GET /{handoverId}/certificates` (sort `id`, order `asc`); `GET /drafts` (sort `submittedDate`, order `desc`); `GET /drafts/{draftId}/certificates` (sort `id`, order `asc`).",
+	"endpoint": "GET /, GET /{handoverId}/certificates, GET /drafts, GET /drafts/{draftId}/certificates",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"page",
+		"size",
+		"reservationNo",
+		"submittedDate",
+		"id",
+		"asc"
+	]
+}
+{
+	"id": "h63",
+	"module": "handover",
+	"category": "handover-list",
+	"question": "Bagaimana cara memakai parameter page, size, sort, dan order di endpoint list handover?",
+	"answer": "Endpoint `getHandoverList` menerima query param `page` (default 0), `size` (default 10), `sort` (default `reservationNo`), `order` (default `desc`), `filter`, dan `q`. Jadi pengurutan diatur lewat `sort` untuk nama field dan `order` untuk arah (`asc`/`desc`).",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers",
+	"source": "HandoverController#getHandoverList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"page",
+		"size",
+		"sort",
+		"order",
+		"reservationNo",
+		"desc"
+	]
+}
+{
+	"id": "h64",
+	"module": "handover",
+	"category": "handover-list",
+	"question": "Bagaimana cara mengurutkan hasil list handover berdasarkan field tertentu dengan parameter sort dan order?",
+	"answer": "Gunakan query param `sort` berisi field yang diinginkan dan `order` bernilai `asc` atau `desc`. Nilai default-nya `sort=reservationNo` dan `order=desc`; keduanya dapat dikombinasikan dengan `page`, `size`, `filter`, dan `q`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers",
+	"source": "HandoverController#getHandoverList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"sort",
+		"order",
+		"reservationNo",
+		"desc",
+		"page"
+	]
+}
+{
+	"id": "h65",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Sebutkan endpoint yang menerima request body di HandoverController beserta DTO-nya.",
+	"answer": "Hanya dua endpoint: `POST /{handoverId}/drafts` dengan body `CreateHandoverDraftRequest` dan `POST /drafts/{draftId}/approvals` dengan body `HandleHandoverApprovalRequest`. Keduanya bertipe request body yang dianotasi `@Valid`.",
+	"endpoint": "POST /{handoverId}/drafts, POST /drafts/{draftId}/approvals",
+	"source": "HandoverController#createHandoverDraft, #handleHandoverApproval",
+	"should_refuse": false,
+	"expected_keywords": [
+		"CreateHandoverDraftRequest",
+		"HandleHandoverApprovalRequest",
+		"POST /{handoverId}/drafts",
+		"POST /drafts/{draftId}/approvals"
+	]
+}
+{
+	"id": "h66",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Bagaimana validasi request body diterapkan pada endpoint create draft dan approval draft?",
+	"answer": "Keduanya menandai parameter body dengan `@Valid` (`CreateHandoverDraftRequest` dan `HandleHandoverApprovalRequest`), sehingga bean validation dijalankan sebelum service dipanggil. Aturan validasi per field tidak didefinisikan di dalam HandoverController.",
+	"endpoint": "POST /{handoverId}/drafts, POST /drafts/{draftId}/approvals",
+	"source": "HandoverController#createHandoverDraft, #handleHandoverApproval",
+	"should_refuse": false,
+	"expected_keywords": [
+		"@Valid",
+		"CreateHandoverDraftRequest",
+		"HandleHandoverApprovalRequest"
+	]
+}
+{
+	"id": "h67",
+	"module": "handover",
+	"category": "handover-list",
+	"question": "Bagaimana langkah memanggil endpoint daftar handover untuk sebuah branch?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers` dengan `branchId` bertipe `UUID`. Kirim query param `page` (0), `size` (10), `sort` (default `reservationNo`), `order` (default `desc`), `filter`, dan `q` sesuai kebutuhan. Response-nya `RestResponse<ResponseDTO<PageResponseDTO<HandoverListResponse>>>` dengan message `Handovers fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers",
+	"source": "HandoverController#getHandoverList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"GET /api/v1/mints/branches/{branchId}/handovers",
+		"branchId",
+		"HandoverListResponse",
+		"reservationNo"
+	]
+}
+{
+	"id": "h68",
+	"module": "handover",
+	"category": "handover-list",
+	"question": "Tuliskan contoh request GET untuk mengambil list handover branch tertentu beserta query param default-nya.",
+	"answer": "Contoh: `GET /api/v1/mints/branches/{branchId}/handovers?page=0&size=10&sort=reservationNo&order=desc`. `branchId` diisi UUID branch; `filter` dan `q` opsional (String tanpa default).",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers",
+	"source": "HandoverController#getHandoverList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"page",
+		"size",
+		"sort",
+		"order",
+		"filter",
+		"q",
+		"reservationNo",
+		"desc"
+	]
+}
+{
+	"id": "h69",
+	"module": "handover",
+	"category": "handover-list",
+	"question": "Apa response DTO dan message sukses saat mengambil daftar handover?",
+	"answer": "Data dikembalikan dalam `PageResponseDTO<HandoverListResponse>` di dalam `ResponseDTO`, dengan message sukses `Handovers fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers",
+	"source": "HandoverController#getHandoverList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverListResponse",
+		"Handovers fetched successfully",
+		"PageResponseDTO"
+	]
+}
+{
+	"id": "h70",
+	"module": "handover",
+	"category": "handover-list",
+	"question": "Apa nilai default parameter sort dan order pada endpoint getHandoverList?",
+	"answer": "`sort` default `reservationNo` (`@DefaultValue(\"reservationNo\")`) dan `order` default `desc` (`@DefaultValue(\"desc\")`). Handler-nya `getHandoverList`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers",
+	"source": "HandoverController#getHandoverList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"reservationNo",
+		"desc",
+		"getHandoverList"
+	]
+}
+{
+	"id": "h71",
+	"module": "handover",
+	"category": "handover-list",
+	"question": "Apa operation summary dan operationId endpoint daftar handover?",
+	"answer": "Operation summary-nya `Get paginated list of handovers by branch ID` dan operationId-nya `getHandoverList`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers",
+	"source": "HandoverController#getHandoverList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"getHandoverList",
+		"Get paginated list of handovers by branch ID"
+	]
+}
+{
+	"id": "h72",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Jelaskan batasan @Min dan @Max untuk page dan size di endpoint list HandoverController.",
+	"answer": "Anotasi batas pagination: `page` memakai `@DefaultValue(\"0\")` dan `@Min(0)`; `size` memakai `@DefaultValue(\"10\")`, `@Min(1)`, dan `@Max(100)`. Jadi `page` minimal 0 dan `size` dibatasi rentang 1–100.",
+	"endpoint": "semua endpoint list",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"@Min(0)",
+		"@DefaultValue(\"0\")",
+		"@Min(1)",
+		"@Max(100)"
+	]
+}
+{
+	"id": "h73",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Berapa nilai default page dan size di semua endpoint list handover?",
+	"answer": "Nilai default-nya sama di semua endpoint list: `page` default 0 (`@DefaultValue(\"0\")`) dan `size` default 10 (`@DefaultValue(\"10\")`). `filter` dan `q` bertipe String tanpa nilai default.",
+	"endpoint": "semua endpoint list",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"@DefaultValue(\"0\")",
+		"@DefaultValue(\"10\")",
+		"page",
+		"size"
+	]
+}
+{
+	"id": "h74",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Apa yang terjadi jika size dikirim di atas 100 pada endpoint list handover?",
+	"answer": "`size` dibatasi dengan `@Max(100)` dan `@Min(1)`, sehingga nilai di atas 100 (atau di bawah 1) melanggar batasan validasi parameter; nilai maksimum yang diizinkan adalah 100.",
+	"endpoint": "semua endpoint list",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"size",
+		"@Max(100)",
+		"@Min(1)"
+	]
+}
+{
+	"id": "h75",
+	"module": "handover",
+	"category": "handover-list",
+	"question": "DTO apa yang dikembalikan endpoint list handover dan di mana definisi field-nya?",
+	"answer": "Endpoint list handover mengembalikan `PageResponseDTO<HandoverListResponse>`. Controller hanya menyebut tipe `HandoverListResponse`; definisi field-nya berada di file DTO `handover/dto/response/HandoverListResponse.java`, bukan di `HandoverController`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers",
+	"source": "HandoverController#getHandoverList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverListResponse",
+		"DTO",
+		"HandoverController"
+	]
+}
+{
+	"id": "h76",
+	"module": "handover",
+	"category": "handover-list",
+	"question": "Apakah HandoverController mendefinisikan field HandoverListResponse? Jelaskan.",
+	"answer": "Tidak. `HandoverController` hanya menyebut tipe `HandoverListResponse`; daftar field DTO tersebut berada di file DTO `HandoverListResponse.java` dan tidak didefinisikan di controller.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers",
+	"source": "HandoverController#getHandoverList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverListResponse",
+		"HandoverController",
+		"DTO"
+	]
+}
+{
+	"id": "h77",
+	"module": "handover",
+	"category": "handover-detail",
+	"question": "Bagaimana cara mengambil detail handover berdasarkan branchId dan handoverId?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}` dengan `branchId` dan `handoverId` bertipe `UUID`. Endpoint ini tidak menerima query param maupun body; response-nya `HandoverDetailResponse` dengan message `Handover fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}",
+	"source": "HandoverController#getHandoverDetail",
+	"should_refuse": false,
+	"expected_keywords": [
+		"getHandoverDetail",
+		"branchId",
+		"handoverId",
+		"UUID"
+	]
+}
+{
+	"id": "h78",
+	"module": "handover",
+	"category": "handover-detail",
+	"question": "Apakah endpoint detail handover menerima query parameter atau body?",
+	"answer": "Tidak. Endpoint `getHandoverDetail` tidak memiliki query param maupun request body; cukup path param `branchId` dan `handoverId` bertipe UUID. Response DTO-nya `HandoverDetailResponse`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}",
+	"source": "HandoverController#getHandoverDetail",
+	"should_refuse": false,
+	"expected_keywords": [
+		"getHandoverDetail",
+		"Tidak ada query param maupun request body",
+		"HandoverDetailResponse"
+	]
+}
+{
+	"id": "h79",
+	"module": "handover",
+	"category": "handover-detail",
+	"question": "Sebutkan DTO, message, dan service method yang dipakai endpoint getHandoverDetail.",
+	"answer": "Endpoint `getHandoverDetail` memakai `ResponseDTO<HandoverDetailResponse>` dengan message `Handover fetched successfully`, dan memanggil service `handoverService.getHandoverDetail(branchId, handoverId)`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}",
+	"source": "HandoverController#getHandoverDetail",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverDetailResponse",
+		"Handover fetched successfully",
+		"handoverService.getHandoverDetail"
+	]
+}
+{
+	"id": "h80",
+	"module": "handover",
+	"category": "handover-detail",
+	"question": "Apa operation summary dan operationId endpoint detail handover?",
+	"answer": "Operation summary-nya `Get handover detail by handover ID` dan operationId-nya `getHandoverDetail`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}",
+	"source": "HandoverController#getHandoverDetail",
+	"should_refuse": false,
+	"expected_keywords": [
+		"getHandoverDetail",
+		"Get handover detail by handover ID"
+	]
+}
+{
+	"id": "h81",
+	"module": "handover",
+	"category": "certificate",
+	"question": "Bagaimana cara melihat daftar sertifikat milik satu handover?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/certificates` dengan `branchId` dan `handoverId` bertipe `UUID`. Handler `getCertificatesByHandoverId` mengembalikan `PageResponseDTO<CertificateListResponse>` dengan message `Certificates fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/certificates",
+	"source": "HandoverController#getCertificatesByHandoverId",
+	"should_refuse": false,
+	"expected_keywords": [
+		"getCertificatesByHandoverId",
+		"handoverId",
+		"CertificateListResponse",
+		"Certificates fetched successfully"
+	]
+}
+{
+	"id": "h82",
+	"module": "handover",
+	"category": "certificate",
+	"question": "Apa nilai default sort dan order untuk endpoint certificates per handover?",
+	"answer": "Default sorting endpoint certificates per handover adalah `sort=id` dan `order=asc`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/certificates",
+	"source": "HandoverController#getCertificatesByHandoverId",
+	"should_refuse": false,
+	"expected_keywords": [
+		"id",
+		"asc",
+		"sort",
+		"order"
+	]
+}
+{
+	"id": "h83",
+	"module": "handover",
+	"category": "certificate",
+	"question": "Query param apa saja yang diterima endpoint GET /{handoverId}/certificates?",
+	"answer": "Query param-nya: `page` (default 0), `size` (default 10), `sort` (default `id`), `order` (default `asc`), `filter`, dan `q`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/certificates",
+	"source": "HandoverController#getCertificatesByHandoverId",
+	"should_refuse": false,
+	"expected_keywords": [
+		"page",
+		"size",
+		"sort",
+		"order",
+		"filter",
+		"q"
+	]
+}
+{
+	"id": "h84",
+	"module": "handover",
+	"category": "certificate",
+	"question": "DTO dan message apa yang dipakai endpoint certificates per handover dan per draft?",
+	"answer": "Keduanya memakai DTO `CertificateListResponse` (di dalam `PageResponseDTO`) dengan message `Certificates fetched successfully`. Bedanya, endpoint per handover memakai path param `handoverId` (`getCertificatesByHandoverId`) dan endpoint per draft memakai `draftId` (`getCertificatesByDraftId`).",
+	"endpoint": "GET /{handoverId}/certificates, GET /drafts/{draftId}/certificates",
+	"source": "HandoverController#getCertificatesByHandoverId, #getCertificatesByDraftId",
+	"should_refuse": false,
+	"expected_keywords": [
+		"CertificateListResponse",
+		"Certificates fetched successfully",
+		"handoverId",
+		"draftId"
+	]
+}
+{
+	"id": "h85",
+	"module": "handover",
+	"category": "certificate",
+	"question": "Apa perbedaan handler getCertificatesByHandoverId dan getCertificatesByDraftId?",
+	"answer": "`getCertificatesByHandoverId` melayani path `GET /{handoverId}/certificates` dengan parameter `branchId` + `handoverId`, sedangkan `getCertificatesByDraftId` melayani path `GET /drafts/{draftId}/certificates` dengan `branchId` + `draftId`. Keduanya sama-sama mengembalikan `PageResponseDTO<CertificateListResponse>` dengan message `Certificates fetched successfully` dan default sorting `id` `asc`.",
+	"endpoint": "GET /{handoverId}/certificates, GET /drafts/{draftId}/certificates",
+	"source": "HandoverController#getCertificatesByHandoverId, #getCertificatesByDraftId",
+	"should_refuse": false,
+	"expected_keywords": [
+		"getCertificatesByHandoverId",
+		"getCertificatesByDraftId",
+		"handoverId",
+		"draftId"
+	]
+}
+{
+	"id": "h86",
+	"module": "handover",
+	"category": "certificate",
+	"question": "Bagaimana perbandingan default sorting antara list handover, list draft, dan list sertifikat?",
+	"answer": "List handover (`GET /handovers`) default `reservationNo` `desc`; list draft (`GET /drafts`) default `submittedDate` `desc`; kedua endpoint sertifikat (per handover dan per draft) default `id` `asc`.",
+	"endpoint": "GET /, GET /{handoverId}/certificates, GET /drafts, GET /drafts/{draftId}/certificates",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"reservationNo",
+		"submittedDate",
+		"id",
+		"asc",
+		"desc"
+	]
+}
+{
+	"id": "h87",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Endpoint mana yang default order-nya asc dan mana yang desc di HandoverController?",
+	"answer": "Default `order=asc` ada di endpoint sertifikat: `GET /{handoverId}/certificates` dan `GET /drafts/{draftId}/certificates` (sort `id`). Default `order=desc` ada di list handover (sort `reservationNo`) dan list draft (sort `submittedDate`).",
+	"endpoint": "semua endpoint list",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"asc",
+		"desc",
+		"id",
+		"reservationNo",
+		"submittedDate"
+	]
+}
+{
+	"id": "h88",
+	"module": "handover",
+	"category": "otp",
+	"question": "Bagaimana cara memanggil endpoint generate OTP untuk handover?",
+	"answer": "Panggil `POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp` dengan path param `branchId` dan `handoverId` bertipe UUID. Handler `generateOTP` memanggil `handoverService.generateOTP(branchId, handoverId)` dan mengembalikan `RestResponse<ResponseDTO<HandoverOTPResponse>>` dengan message `OTP generated successfully`.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp",
+	"source": "HandoverController#generateOTP",
+	"should_refuse": false,
+	"expected_keywords": [
+		"generateOTP",
+		"HandoverOTPResponse",
+		"OTP generated successfully",
+		"handoverService.generateOTP"
+	]
+}
+{
+	"id": "h89",
+	"module": "handover",
+	"category": "otp",
+	"question": "Apakah POST /{handoverId}/otp membutuhkan request body atau query param?",
+	"answer": "Tidak. Endpoint `generateOTP` hanya menerima path param `branchId` dan `handoverId` bertipe UUID; tidak ada request body maupun query param.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp",
+	"source": "HandoverController#generateOTP",
+	"should_refuse": false,
+	"expected_keywords": [
+		"generateOTP",
+		"tidak menerima request body maupun query param"
+	]
+}
+{
+	"id": "h90",
+	"module": "handover",
+	"category": "otp",
+	"question": "Apa response DTO dan message sukses endpoint generateOTP?",
+	"answer": "Response DTO-nya `HandoverOTPResponse` dengan message sukses `OTP generated successfully`.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp",
+	"source": "HandoverController#generateOTP",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverOTPResponse",
+		"OTP generated successfully"
+	]
+}
+{
+	"id": "h91",
+	"module": "handover",
+	"category": "otp",
+	"question": "Bagaimana cara mengecek status OTP terakhir sebuah handover?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp/status` dengan `branchId` dan `handoverId` bertipe UUID. Handler `getHandoverOtpStatus` mengembalikan `HandoverOTPStatusResponse` dengan message `OTP status fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp/status",
+	"source": "HandoverController#getHandoverOtpStatus",
+	"should_refuse": false,
+	"expected_keywords": [
+		"getHandoverOtpStatus",
+		"HandoverOTPStatusResponse",
+		"OTP status fetched successfully"
+	]
+}
+{
+	"id": "h92",
+	"module": "handover",
+	"category": "otp",
+	"question": "Apa operation summary dan message sukses endpoint getHandoverOtpStatus?",
+	"answer": "Operation summary-nya `Get latest OTP status for mint handover (callback)` dan message suksesnya `OTP status fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp/status",
+	"source": "HandoverController#getHandoverOtpStatus",
+	"should_refuse": false,
+	"expected_keywords": [
+		"getHandoverOtpStatus",
+		"Get latest OTP status for mint handover (callback)",
+		"OTP status fetched successfully"
+	]
+}
+{
+	"id": "h93",
+	"module": "handover",
+	"category": "otp",
+	"question": "Method HTTP dan path lengkap endpoint OTP status di HandoverController?",
+	"answer": "Method-nya `GET` dengan path lengkap `GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp/status`, handler `getHandoverOtpStatus`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp/status",
+	"source": "HandoverController#getHandoverOtpStatus",
+	"should_refuse": false,
+	"expected_keywords": [
+		"GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp/status",
+		"getHandoverOtpStatus"
+	]
+}
+{
+	"id": "h94",
+	"module": "handover",
+	"category": "otp",
+	"question": "Jelaskan perbedaan POST /{handoverId}/otp dan GET /{handoverId}/otp/status.",
+	"answer": "`POST /{handoverId}/otp` (handler `generateOTP`) untuk generate OTP dan mengembalikan `HandoverOTPResponse` dengan message `OTP generated successfully`. `GET /{handoverId}/otp/status` (handler `getHandoverOtpStatus`) untuk mengambil status OTP terakhir dan mengembalikan `HandoverOTPStatusResponse` dengan message `OTP status fetched successfully`. Keduanya hanya menerima path param `branchId` + `handoverId` bertipe UUID, tanpa body.",
+	"endpoint": "POST /{handoverId}/otp, GET /{handoverId}/otp/status",
+	"source": "HandoverController#generateOTP, #getHandoverOtpStatus",
+	"should_refuse": false,
+	"expected_keywords": [
+		"generateOTP",
+		"getHandoverOtpStatus",
+		"HandoverOTPResponse",
+		"HandoverOTPStatusResponse"
+	]
+}
+{
+	"id": "h95",
+	"module": "handover",
+	"category": "otp",
+	"question": "Kenapa endpoint OTP status diberi keterangan callback pada operation summary-nya?",
+	"answer": "Karena endpoint `getHandoverOtpStatus` memang didesain sebagai endpoint callback untuk mengambil status OTP terakhir sebuah handover; operation summary-nya secara eksplisit tertulis `Get latest OTP status for mint handover (callback)`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp/status",
+	"source": "HandoverController#getHandoverOtpStatus",
+	"should_refuse": false,
+	"expected_keywords": [
+		"callback",
+		"getHandoverOtpStatus",
+		"Get latest OTP status for mint handover (callback)"
+	]
+}
+{
+	"id": "h96",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Bagaimana cara membuat draft handover baru untuk sebuah handover?",
+	"answer": "Panggil `POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/drafts` dengan `branchId` dan `handoverId` bertipe UUID serta body `CreateHandoverDraftRequest` (dianotasi `@Valid`). Response-nya `HandoverDraftCreatedResponse` dengan message `Handover draft created successfully`.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/drafts",
+	"source": "HandoverController#createHandoverDraft",
+	"should_refuse": false,
+	"expected_keywords": [
+		"createHandoverDraft",
+		"CreateHandoverDraftRequest",
+		"HandoverDraftCreatedResponse",
+		"Handover draft created successfully"
+	]
+}
+{
+	"id": "h97",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Apa method HTTP, path, dan body DTO untuk endpoint createHandoverDraft?",
+	"answer": "Method-nya `POST` dengan path `POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/drafts`, body DTO `CreateHandoverDraftRequest`, dan handler `createHandoverDraft`.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/drafts",
+	"source": "HandoverController#createHandoverDraft",
+	"should_refuse": false,
+	"expected_keywords": [
+		"POST",
+		"CreateHandoverDraftRequest",
+		"createHandoverDraft"
+	]
+}
+{
+	"id": "h98",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Apa response DTO dan message sukses saat berhasil membuat draft handover?",
+	"answer": "Response DTO-nya `HandoverDraftCreatedResponse` dengan message sukses `Handover draft created successfully`.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/drafts",
+	"source": "HandoverController#createHandoverDraft",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverDraftCreatedResponse",
+		"Handover draft created successfully"
+	]
+}
+{
+	"id": "h99",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Apakah CreateHandoverDraftRequest divalidasi sebelum masuk ke HandoverService?",
+	"answer": "Ya. Parameter `CreateHandoverDraftRequest request` dianotasi `@Valid`, sehingga validasi bean dijalankan sebelum `handoverService.createHandoverDraft(branchId, handoverId, request)` dipanggil.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/drafts",
+	"source": "HandoverController#createHandoverDraft",
+	"should_refuse": false,
+	"expected_keywords": [
+		"CreateHandoverDraftRequest",
+		"@Valid",
+		"handoverService.createHandoverDraft"
+	]
+}
+{
+	"id": "h100",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Validasi apa yang bisa dilihat di HandoverController untuk body create draft, dan apa yang tidak terlihat?",
+	"answer": "Yang terlihat di controller hanya anotasi `@Valid` pada parameter `CreateHandoverDraftRequest`, yang memicu bean validation. Aturan validasi per field tidak didefinisikan di `HandoverController`.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/drafts",
+	"source": "HandoverController#createHandoverDraft",
+	"should_refuse": false,
+	"expected_keywords": [
+		"@Valid",
+		"CreateHandoverDraftRequest",
+		"HandoverController"
+	]
+}
+{
+	"id": "h101",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Bagaimana cara mengambil daftar draft handover pada satu branch?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/drafts` dengan `branchId` bertipe UUID. Handler `getHandoverDraftList` mengembalikan `PageResponseDTO<HandoverDraftListResponse>` dengan message `Handover drafts fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts",
+	"source": "HandoverController#getHandoverDraftList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"getHandoverDraftList",
+		"HandoverDraftListResponse",
+		"Handover drafts fetched successfully"
+	]
+}
+{
+	"id": "h102",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Apa saja query parameter endpoint getHandoverDraftList beserta nilai default-nya?",
+	"answer": "Query param-nya: `page` (default 0), `size` (default 10), `sort` (default `submittedDate`), `order` (default `desc`), `filter`, dan `q`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts",
+	"source": "HandoverController#getHandoverDraftList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"page",
+		"size",
+		"sort",
+		"order",
+		"submittedDate",
+		"desc"
+	]
+}
+{
+	"id": "h103",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Apa response DTO dan message sukses endpoint daftar draft handover?",
+	"answer": "Data dikembalikan dalam `PageResponseDTO<HandoverDraftListResponse>` dengan message sukses `Handover drafts fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts",
+	"source": "HandoverController#getHandoverDraftList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverDraftListResponse",
+		"Handover drafts fetched successfully",
+		"PageResponseDTO"
+	]
+}
+{
+	"id": "h104",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Apa default sort dan order untuk list draft handover?",
+	"answer": "Default sorting list draft handover adalah `sort=submittedDate` dan `order=desc`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts",
+	"source": "HandoverController#getHandoverDraftList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"submittedDate",
+		"desc"
+	]
+}
+{
+	"id": "h105",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Field sort apa yang dipakai list draft handover dan bagaimana urutannya secara default?",
+	"answer": "Field sort default-nya `submittedDate` dengan urutan default `desc`, diatur lewat query param `sort` dan `order`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts",
+	"source": "HandoverController#getHandoverDraftList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"submittedDate",
+		"desc",
+		"sort"
+	]
+}
+{
+	"id": "h106",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Bagaimana cara mengambil detail satu handover draft berdasarkan draftId?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}` dengan `branchId` dan `draftId` bertipe UUID. Handler `getHandoverDraftDetail` mengembalikan `HandoverDraftDetailResponse` dengan message `Handover draft fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}",
+	"source": "HandoverController#getHandoverDraftDetail",
+	"should_refuse": false,
+	"expected_keywords": [
+		"getHandoverDraftDetail",
+		"draftId",
+		"HandoverDraftDetailResponse",
+		"Handover draft fetched successfully"
+	]
+}
+{
+	"id": "h107",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Apakah endpoint getHandoverDraftDetail menerima query param atau body?",
+	"answer": "Tidak. Endpoint `getHandoverDraftDetail` tidak memiliki query param maupun request body; cukup path param `branchId` dan `draftId` bertipe UUID.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}",
+	"source": "HandoverController#getHandoverDraftDetail",
+	"should_refuse": false,
+	"expected_keywords": [
+		"getHandoverDraftDetail",
+		"Tidak ada query param maupun request body"
+	]
+}
+{
+	"id": "h108",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Sebutkan DTO, message, dan service method untuk endpoint detail handover draft.",
+	"answer": "Endpoint `getHandoverDraftDetail` memakai `HandoverDraftDetailResponse` dengan message `Handover draft fetched successfully`, dan memanggil service `handoverService.getHandoverDraftDetail(branchId, draftId)`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}",
+	"source": "HandoverController#getHandoverDraftDetail",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverDraftDetailResponse",
+		"Handover draft fetched successfully",
+		"handoverService.getHandoverDraftDetail"
+	]
+}
+{
+	"id": "h109",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Apa operation summary endpoint getHandoverDraftDetail?",
+	"answer": "Operation summary-nya `Get handover draft detail by draft ID`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}",
+	"source": "HandoverController#getHandoverDraftDetail",
+	"should_refuse": false,
+	"expected_keywords": [
+		"getHandoverDraftDetail",
+		"Get handover draft detail by draft ID"
+	]
+}
+{
+	"id": "h110",
+	"module": "handover",
+	"category": "certificate",
+	"question": "Bagaimana cara mengambil daftar sertifikat untuk sebuah handover draft?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/certificates` dengan `branchId` dan `draftId` bertipe UUID. Handler `getCertificatesByDraftId` mengembalikan `PageResponseDTO<CertificateListResponse>` dengan message `Certificates fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/certificates",
+	"source": "HandoverController#getCertificatesByDraftId",
+	"should_refuse": false,
+	"expected_keywords": [
+		"getCertificatesByDraftId",
+		"draftId",
+		"CertificateListResponse",
+		"Certificates fetched successfully"
+	]
+}
+{
+	"id": "h111",
+	"module": "handover",
+	"category": "certificate",
+	"question": "Apa perbedaan path endpoint certificates per handover dan certificates per draft?",
+	"answer": "Endpoint per handover memakai path `/{handoverId}/certificates` dengan path param `handoverId`; endpoint per draft memakai path `/drafts/{draftId}/certificates` dengan path param `draftId`. Keduanya berada di bawah base path yang sama dan mengembalikan `CertificateListResponse`.",
+	"endpoint": "GET /{handoverId}/certificates, GET /drafts/{draftId}/certificates",
+	"source": "HandoverController#getCertificatesByHandoverId, #getCertificatesByDraftId",
+	"should_refuse": false,
+	"expected_keywords": [
+		"/{handoverId}/certificates",
+		"/drafts/{draftId}/certificates",
+		"handoverId",
+		"draftId"
+	]
+}
+{
+	"id": "h112",
+	"module": "handover",
+	"category": "certificate",
+	"question": "Apa default sort dan order endpoint sertifikat per draft?",
+	"answer": "Default sorting endpoint sertifikat per draft adalah `sort=id` dan `order=asc`, sama seperti endpoint sertifikat per handover.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/certificates",
+	"source": "HandoverController#getCertificatesByDraftId",
+	"should_refuse": false,
+	"expected_keywords": [
+		"id",
+		"asc",
+		"default sorting"
+	]
+}
+{
+	"id": "h113",
+	"module": "handover",
+	"category": "handover-approval",
+	"question": "Bagaimana cara memproses approval sebuah handover draft?",
+	"answer": "Panggil `POST /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/approvals` dengan `branchId` dan `draftId` bertipe UUID serta body `HandleHandoverApprovalRequest` (dianotasi `@Valid`). Handler `handleHandoverApproval` mengembalikan `HandoverDraftApprovalResponse` dengan message `Handover draft approval handled successfully`.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/approvals",
+	"source": "HandoverController#handleHandoverApproval",
+	"should_refuse": false,
+	"expected_keywords": [
+		"handleHandoverApproval",
+		"HandleHandoverApprovalRequest",
+		"HandoverDraftApprovalResponse",
+		"Handover draft approval handled successfully"
+	]
+}
+{
+	"id": "h114",
+	"module": "handover",
+	"category": "handover-approval",
+	"question": "Apa method HTTP, path, dan body DTO endpoint handleHandoverApproval?",
+	"answer": "Method-nya `POST` dengan path `POST /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/approvals` dan body DTO `HandleHandoverApprovalRequest`; handler-nya `handleHandoverApproval`.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/approvals",
+	"source": "HandoverController#handleHandoverApproval",
+	"should_refuse": false,
+	"expected_keywords": [
+		"POST",
+		"HandleHandoverApprovalRequest",
+		"handleHandoverApproval"
+	]
+}
+{
+	"id": "h115",
+	"module": "handover",
+	"category": "handover-approval",
+	"question": "Apa response DTO dan message sukses endpoint approval handover draft?",
+	"answer": "Response DTO-nya `HandoverDraftApprovalResponse` dengan message sukses `Handover draft approval handled successfully`.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/approvals",
+	"source": "HandoverController#handleHandoverApproval",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandoverDraftApprovalResponse",
+		"Handover draft approval handled successfully"
+	]
+}
+{
+	"id": "h116",
+	"module": "handover",
+	"category": "handover-approval",
+	"question": "Apakah HandleHandoverApprovalRequest divalidasi sebelum diteruskan ke HandoverService?",
+	"answer": "Ya. Parameter `HandleHandoverApprovalRequest request` dianotasi `@Valid`, sehingga validasi bean dijalankan sebelum `handoverService.handleHandoverApproval(branchId, draftId, request)` dipanggil.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/approvals",
+	"source": "HandoverController#handleHandoverApproval",
+	"should_refuse": false,
+	"expected_keywords": [
+		"HandleHandoverApprovalRequest",
+		"@Valid",
+		"handoverService.handleHandoverApproval"
+	]
+}
+{
+	"id": "h117",
+	"module": "handover",
+	"category": "handover-approval",
+	"question": "Aturan validasi apa yang terlihat di controller untuk endpoint approvals, dan di mana aturan field-nya didefinisikan?",
+	"answer": "Yang terlihat di controller hanya anotasi `@Valid` pada parameter `HandleHandoverApprovalRequest` (memicu bean validation). Field detail DTO dan nilai aksi yang valid tidak didefinisikan di `HandoverController`.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/approvals",
+	"source": "HandoverController#handleHandoverApproval",
+	"should_refuse": false,
+	"expected_keywords": [
+		"@Valid",
+		"HandleHandoverApprovalRequest",
+		"HandoverController"
+	]
+}
+{
+	"id": "h118",
+	"module": "handover",
+	"category": "export",
+	"question": "Bagaimana cara export daftar handover milik sebuah branch ke CSV?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/exports` dengan `branchId` bertipe UUID serta query `filter` (opsional) dan `format` (default `CSV`, enum `ExportFormat`). Handler `exportHandovers` memanggil `handoverService.exportHandoversToCsv(branchId, filter, format)` dan mengembalikan `Response.ok(output, \"text/csv\")` dengan header `Content-Disposition: attachment; filename=\"mint-handovers-<LocalDate.now()>.csv\"`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/exports",
+	"source": "HandoverController#exportHandovers",
+	"should_refuse": false,
+	"expected_keywords": [
+		"exportHandovers",
+		"exportHandoversToCsv",
+		"text/csv",
+		"CSV"
+	]
+}
+{
+	"id": "h119",
+	"module": "handover",
+	"category": "export",
+	"question": "Query parameter apa saja yang diterima endpoint exportHandovers dan apa nilai default format-nya?",
+	"answer": "Endpoint `exportHandovers` menerima `filter` (opsional) dan `format` dengan default `CSV` bertipe enum `ExportFormat`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/exports",
+	"source": "HandoverController#exportHandovers",
+	"should_refuse": false,
+	"expected_keywords": [
+		"filter",
+		"format",
+		"CSV",
+		"ExportFormat"
+	]
+}
+{
+	"id": "h120",
+	"module": "handover",
+	"category": "export",
+	"question": "Service method apa yang dipanggil exportHandovers dan media type apa yang dikembalikan?",
+	"answer": "Handler memanggil `handoverService.exportHandoversToCsv(branchId, filter, format)` lalu mengembalikan `Response.ok(output, \"text/csv\")`, sehingga media type-nya `text/csv`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/exports",
+	"source": "HandoverController#exportHandovers",
+	"should_refuse": false,
+	"expected_keywords": [
+		"handoverService.exportHandoversToCsv",
+		"Response.ok(output, \"text/csv\")",
+		"text/csv"
+	]
+}
+{
+	"id": "h121",
+	"module": "handover",
+	"category": "export",
+	"question": "Bagaimana format nama file CSV yang dihasilkan endpoint exports handover?",
+	"answer": "Nama file dibentuk dari `\"mint-handovers-\" + LocalDate.now() + \".csv\"`, contoh formatnya `mint-handovers-2026-12-21.csv` (mengikuti tanggal server saat request).",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/exports",
+	"source": "HandoverController#exportHandovers",
+	"should_refuse": false,
+	"expected_keywords": [
+		"mint-handovers-",
+		"LocalDate.now()",
+		".csv"
+	]
+}
+{
+	"id": "h122",
+	"module": "handover",
+	"category": "export",
+	"question": "Header Content-Disposition seperti apa yang di-set oleh exportHandovers?",
+	"answer": "Header yang di-set: `Content-Disposition: attachment; filename=\"mint-handovers-<LocalDate.now()>.csv\"`, yaitu attachment dengan nama file `mint-handovers-` + tanggal hari ini + `.csv`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/exports",
+	"source": "HandoverController#exportHandovers",
+	"should_refuse": false,
+	"expected_keywords": [
+		"Content-Disposition",
+		"attachment",
+		"filename=",
+		"mint-handovers-"
+	]
+}
+{
+	"id": "h123",
+	"module": "handover",
+	"category": "export",
+	"question": "Mengapa export handover tidak memiliki envelope ResponseDTO?",
+	"answer": "Karena endpoint `exportHandovers` mengembalikan file CSV mentah: handler memakai `Response` langsung (`Response.ok(output, \"text/csv\")`) dan men-set header sendiri, bukan `RestResponse<ResponseDTO<T>>`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/exports",
+	"source": "HandoverController#exportHandovers",
+	"should_refuse": false,
+	"expected_keywords": [
+		"Response",
+		"ResponseDTO",
+		"exportHandovers"
+	]
+}
+{
+	"id": "h124",
+	"module": "handover",
+	"category": "export",
+	"question": "Apakah endpoint export handover mendukung pagination, sorting, atau pencarian q?",
+	"answer": "Tidak. Endpoint export tidak memakai pagination `page`/`size`/`sort`/`order` maupun pencarian `q`; query param-nya hanya `filter` dan `format`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/exports",
+	"source": "HandoverController#exportHandovers",
+	"should_refuse": false,
+	"expected_keywords": [
+		"pagination",
+		"page",
+		"sort",
+		"q"
+	]
+}
+{
+	"id": "h125",
+	"module": "handover",
+	"category": "bast",
+	"question": "Bagaimana cara mengunduh dokumen BAST untuk sebuah handover draft?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents` dengan `branchId` dan `draftId` bertipe UUID. Handler `downloadBASTDocument` memanggil `handoverService.downloadBASTDocument(branchId, draftId)` yang menghasilkan `HandoverBastDocResponse`, lalu mengembalikan `Response.ok(response.data())` dengan tiga header.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents",
+	"source": "HandoverController#downloadBASTDocument",
+	"should_refuse": false,
+	"expected_keywords": [
+		"downloadBASTDocument",
+		"bast-documents",
+		"HandoverBastDocResponse"
+	]
+}
+{
+	"id": "h126",
+	"module": "handover",
+	"category": "bast",
+	"question": "Apa service method yang dipanggil endpoint downloadBASTDocument dan bagaimana response dibentuk?",
+	"answer": "Service method-nya `handoverService.downloadBASTDocument(branchId, draftId)` yang menghasilkan `HandoverBastDocResponse`. Response dibentuk dengan `Response.ok(response.data())` serta header dari `response.filename()`, `response.contentType()`, dan `response.size()`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents",
+	"source": "HandoverController#downloadBASTDocument",
+	"should_refuse": false,
+	"expected_keywords": [
+		"handoverService.downloadBASTDocument",
+		"Response.ok(response.data())",
+		"HandoverBastDocResponse"
+	]
+}
+{
+	"id": "h127",
+	"module": "handover",
+	"category": "bast",
+	"question": "Apa path lengkap endpoint download BAST beserta path param-nya?",
+	"answer": "Path lengkapnya `GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents` dengan path param `branchId` dan `draftId`, keduanya bertipe `UUID`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents",
+	"source": "HandoverController#downloadBASTDocument",
+	"should_refuse": false,
+	"expected_keywords": [
+		"/drafts/{draftId}/bast-documents",
+		"branchId",
+		"draftId",
+		"UUID"
+	]
+}
+{
+	"id": "h128",
+	"module": "handover",
+	"category": "bast",
+	"question": "Sebutkan tiga header yang di-set pada response download dokumen BAST.",
+	"answer": "Tiga header yang di-set: `Content-Disposition`, `Content-Type`, dan `Content-Length`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents",
+	"source": "HandoverController#downloadBASTDocument",
+	"should_refuse": false,
+	"expected_keywords": [
+		"Content-Disposition",
+		"Content-Type",
+		"Content-Length"
+	]
+}
+{
+	"id": "h129",
+	"module": "handover",
+	"category": "bast",
+	"question": "Dari method apa saja nilai header Content-Disposition, Content-Type, dan Content-Length pada BAST diambil?",
+	"answer": "`Content-Disposition` diambil dari `response.filename()`, `Content-Type` dari `response.contentType()`, dan `Content-Length` dari `response.size()`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents",
+	"source": "HandoverController#downloadBASTDocument",
+	"should_refuse": false,
+	"expected_keywords": [
+		"response.filename()",
+		"response.contentType()",
+		"response.size()"
+	]
+}
+{
+	"id": "h130",
+	"module": "handover",
+	"category": "bast",
+	"question": "Apa saja anggota HandoverBastDocResponse yang dipakai handler downloadBASTDocument?",
+	"answer": "`HandoverBastDocResponse` menyediakan empat anggota yang dipakai handler: `data()`, `filename()`, `contentType()`, dan `size()`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents",
+	"source": "HandoverController#downloadBASTDocument",
+	"should_refuse": false,
+	"expected_keywords": [
+		"data()",
+		"filename()",
+		"contentType()",
+		"size()"
+	]
+}
+{
+	"id": "h131",
+	"module": "handover",
+	"category": "bast",
+	"question": "Bagaimana isi file BAST dikirim sebagai body response di endpoint bast-documents?",
+	"answer": "Isi file dikirim lewat `Response.ok(response.data())`, yaitu `response.data()` dari `HandoverBastDocResponse` dijadikan body response.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents",
+	"source": "HandoverController#downloadBASTDocument",
+	"should_refuse": false,
+	"expected_keywords": [
+		"Response.ok(response.data())",
+		"response.data()",
+		"HandoverBastDocResponse"
+	]
+}
+{
+	"id": "h132",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Endpoint mana saja di HandoverController yang menerima query param filter?",
+	"answer": "Endpoint yang menerima query param `filter`: keempat list paginated (`GET /handovers`, `GET /{handoverId}/certificates`, `GET /drafts`, `GET /drafts/{draftId}/certificates`) dan `GET /exports`.",
+	"endpoint": "GET /, GET /{handoverId}/certificates, GET /drafts, GET /drafts/{draftId}/certificates, GET /exports",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"filter",
+		"GET /exports",
+		"/certificates",
+		"/drafts"
+	]
+}
+{
+	"id": "h133",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Apa bedanya ketersediaan q dan filter antara endpoint list paginated dan endpoint exports?",
+	"answer": "Query param `q` hanya ada di keempat endpoint list paginated; `filter` ada di keempat list paginated dan juga diterima `GET /exports`. Endpoint `GET /exports` tidak menerima `q`, begitu juga tidak memakai pagination `page`/`size`/`sort`/`order`.",
+	"endpoint": "GET /, GET /{handoverId}/certificates, GET /drafts, GET /drafts/{draftId}/certificates, GET /exports",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"filter",
+		"q",
+		"exports",
+		"list paginated"
+	]
+}
+{
+	"id": "h134",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Rangkum nilai default order untuk keempat endpoint list di HandoverController.",
+	"answer": "Ringkasan default order keempat endpoint list: list handover (`GET /handovers`) `desc`; list draft (`GET /drafts`) `desc`; sertifikat per handover (`GET /{handoverId}/certificates`) `asc`; sertifikat per draft (`GET /drafts/{draftId}/certificates`) `asc`.",
+	"endpoint": "semua endpoint list",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"desc",
+		"asc",
+		"reservationNo",
+		"submittedDate",
+		"id"
+	]
+}
+{
+	"id": "h135",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Endpoint list mana yang default sort-nya id dan mana yang reservationNo atau submittedDate?",
+	"answer": "Default sort `id` dipakai kedua endpoint sertifikat (`GET /{handoverId}/certificates` dan `GET /drafts/{draftId}/certificates`, keduanya `asc`); `reservationNo` untuk list handover (`desc`); `submittedDate` untuk list draft (`desc`).",
+	"endpoint": "semua endpoint list",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"id",
+		"reservationNo",
+		"submittedDate",
+		"asc",
+		"desc"
+	]
+}
+{
+	"id": "h136",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Sebutkan seluruh message sukses ResponseDTO yang ada di HandoverController.",
+	"answer": "Message sukses `ResponseDTO`: list handover `Handovers fetched successfully`; detail handover `Handover fetched successfully`; sertifikat `Certificates fetched successfully`; generate OTP `OTP generated successfully`; status OTP `OTP status fetched successfully`; create draft `Handover draft created successfully`; list draft `Handover drafts fetched successfully`; detail draft `Handover draft fetched successfully`; approval draft `Handover draft approval handled successfully`.",
+	"endpoint": "semua",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"Handovers fetched successfully",
+		"Handover fetched successfully",
+		"Handover draft created successfully",
+		"Handover draft approval handled successfully"
+	]
+}
+{
+	"id": "h137",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Endpoint apa saja yang tidak memiliki message ResponseDTO dan mengapa?",
+	"answer": "Ada dua: `GET /exports` dan `GET /drafts/{draftId}/bast-documents`. Keduanya mengembalikan `Response` mentah berisi file (CSV atau dokumen BAST), bukan `RestResponse<ResponseDTO<T>>`, sehingga tidak memiliki message `ResponseDTO`.",
+	"endpoint": "GET /exports, GET /drafts/{draftId}/bast-documents",
+	"source": "HandoverController#exportHandovers, #downloadBASTDocument",
+	"should_refuse": false,
+	"expected_keywords": [
+		"GET /exports",
+		"bast-documents",
+		"ResponseDTO",
+		"Response"
+	]
+}
+{
+	"id": "h138",
+	"module": "handover",
+	"category": "overview",
+	"question": "Sebutkan operationId seluruh endpoint HandoverController.",
+	"answer": "operationId ke-12 endpoint: `getHandoverList`, `getHandoverDetail`, `getCertificatesByHandoverId`, `generateOTP`, `getHandoverOtpStatus`, `createHandoverDraft`, `getHandoverDraftList`, `getHandoverDraftDetail`, `getCertificatesByDraftId`, `handleHandoverApproval`, `exportHandovers`, `downloadBASTDocument`.",
+	"endpoint": "—",
+	"source": "HandoverController.java (operationId OpenAPI)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"getHandoverList",
+		"exportHandovers",
+		"generateOTP",
+		"createHandoverDraft"
+	]
+}
+{
+	"id": "h139",
+	"module": "handover",
+	"category": "overview",
+	"question": "Apa saja tag OpenAPI yang dipakai di HandoverController dan apa bedanya?",
+	"answer": "Ada dua tag: `Branch Handover` adalah tag controller dengan deskripsi `Branch Handover API`, sedangkan `handover` adalah tag operasi yang dipakai untuk modul RAG (deskripsinya menandai tag operasi modul RAG handover).",
+	"endpoint": "—",
+	"source": "HandoverController.java (@Tag, tags operasi)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"Branch Handover",
+		"handover",
+		"Branch Handover API"
+	]
+}
+{
+	"id": "h140",
+	"module": "handover",
+	"category": "overview",
+	"question": "Bagaimana ringkasan pembagian endpoint GET di HandoverController berdasarkan fungsinya?",
+	"answer": "Dari 9 endpoint GET: list handover (`GET /`), detail handover (`GET /{handoverId}`), sertifikat per handover (`GET /{handoverId}/certificates`), status OTP (`GET /{handoverId}/otp/status`), list draft (`GET /drafts`), detail draft (`GET /drafts/{draftId}`), sertifikat per draft (`GET /drafts/{draftId}/certificates`), export CSV (`GET /exports`), dan download BAST (`GET /drafts/{draftId}/bast-documents`). Tiga endpoint POST menangani generate OTP, create draft, dan approval draft.",
+	"endpoint": "—",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"9 endpoint GET",
+		"certificates",
+		"exports",
+		"bast-documents"
+	]
+}
+{
+	"id": "h141",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Endpoint mana yang menggunakan path parameter handoverId dan mana yang menggunakan draftId?",
+	"answer": "Path param `handoverId` dipakai di detail handover, certificates per handover, generate OTP, OTP status, dan create draft. Path param `draftId` dipakai di detail draft, certificates per draft, approvals, dan bast-documents. Keduanya bertipe UUID dan selalu didampingi `branchId`.",
+	"endpoint": "semua",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"handoverId",
+		"draftId",
+		"detail handover",
+		"certificates per handover"
+	]
+}
+{
+	"id": "h142",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Apakah ada endpoint GET di HandoverController yang tidak memakai branchId? Jelaskan.",
+	"answer": "Tidak ada. `branchId` bertipe `UUID` dan dipakai di semua 12 endpoint karena seluruh endpoint berada di bawah base path `/api/v1/mints/branches/{branchId}/handovers`.",
+	"endpoint": "semua",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"branchId",
+		"semua 12 endpoint",
+		"UUID"
+	]
+}
+{
+	"id": "h143",
+	"module": "handover",
+	"category": "handover-draft",
+	"question": "Bagaimana contoh URL lengkap untuk memanggil detail handover draft di branch tertentu?",
+	"answer": "Contoh URL: `GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}` dengan `branchId` dan `draftId` masing-masing diisi UUID. Handler-nya `getHandoverDraftDetail`, response `HandoverDraftDetailResponse` dengan message `Handover draft fetched successfully`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}",
+	"source": "HandoverController#getHandoverDraftDetail",
+	"should_refuse": false,
+	"expected_keywords": [
+		"/api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}",
+		"getHandoverDraftDetail",
+		"branchId",
+		"draftId"
+	]
+}
+{
+	"id": "h144",
+	"module": "handover",
+	"category": "otp",
+	"question": "Bagaimana contoh URL lengkap untuk generate OTP sebuah handover?",
+	"answer": "Contoh URL: `POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp` dengan `branchId` dan `handoverId` berisi UUID; tanpa request body. Handler `generateOTP` mengembalikan `HandoverOTPResponse`.",
+	"endpoint": "POST /api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp",
+	"source": "HandoverController#generateOTP",
+	"should_refuse": false,
+	"expected_keywords": [
+		"/api/v1/mints/branches/{branchId}/handovers/{handoverId}/otp",
+		"POST",
+		"generateOTP"
+	]
+}
+{
+	"id": "h145",
+	"module": "handover",
+	"category": "bast",
+	"question": "Bagaimana contoh URL lengkap untuk mengunduh dokumen BAST?",
+	"answer": "Contoh URL: `GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents` dengan `branchId` dan `draftId` berisi UUID. Handler `downloadBASTDocument` mengembalikan file BAST dengan header `Content-Disposition`, `Content-Type`, dan `Content-Length`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents",
+	"source": "HandoverController#downloadBASTDocument",
+	"should_refuse": false,
+	"expected_keywords": [
+		"/api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/bast-documents",
+		"downloadBASTDocument",
+		"branchId",
+		"draftId"
+	]
+}
+{
+	"id": "h146",
+	"module": "handover",
+	"category": "export",
+	"question": "Bagaimana contoh URL lengkap untuk export daftar handover ke CSV?",
+	"answer": "Contoh URL: `GET /api/v1/mints/branches/{branchId}/handovers/exports?filter=...&format=CSV` dengan `branchId` berisi UUID. Handler `exportHandovers` mengembalikan file `text/csv` bernama `mint-handovers-<LocalDate.now()>.csv`.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}/handovers/exports",
+	"source": "HandoverController#exportHandovers",
+	"should_refuse": false,
+	"expected_keywords": [
+		"/api/v1/mints/branches/{branchId}/handovers/exports",
+		"exportHandovers",
+		"text/csv"
+	]
+}
+{
+	"id": "h147",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Apa yang terjadi jika page dikirim bernilai negatif pada endpoint list handover?",
+	"answer": "`page` didefinisikan dengan `@DefaultValue(\"0\")` dan `@Min(0)`, sehingga nilai negatif melanggar batasan validasi; nilai minimum yang diizinkan adalah 0.",
+	"endpoint": "semua endpoint list",
+	"source": "HandoverController.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"page",
+		"@Min(0)",
+		"@DefaultValue(\"0\")"
+	]
+}
+{
+	"id": "h148",
+	"module": "handover",
+	"category": "cross-cutting",
+	"question": "Apakah endpoint list handover dan list draft memakai query param yang sama? Jelaskan.",
+	"answer": "Ya, sama-sama memakai `page`, `size`, `sort`, `order`, `filter`, dan `q`. Bedanya ada di default sorting: list handover `sort=reservationNo` `order=desc`, list draft `sort=submittedDate` `order=desc`.",
+	"endpoint": "GET /, GET /drafts",
+	"source": "HandoverController#getHandoverList, #getHandoverDraftList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"page",
+		"size",
+		"sort",
+		"order",
+		"filter",
+		"q",
+		"submittedDate"
+	]
+}
+{
+	"id": "h149",
+	"module": "handover",
+	"category": "handover-approval",
+	"question": "Bagaimana urutan pemanggilan endpoint untuk membuat draft handover lalu memproses approval-nya?",
+	"answer": "Urutannya: (1) buat draft dengan `POST /{handoverId}/drafts` berisi `CreateHandoverDraftRequest` (response `HandoverDraftCreatedResponse`, message `Handover draft created successfully`); (2) gunakan `draftId` dari hasilnya untuk memanggil `POST /drafts/{draftId}/approvals` dengan body `HandleHandoverApprovalRequest` (response `HandoverDraftApprovalResponse`, message `Handover draft approval handled successfully`). Setelah ada draft, dokumen BAST dapat diunduh lewat `GET /drafts/{draftId}/bast-documents`.",
+	"endpoint": "POST /{handoverId}/drafts, POST /drafts/{draftId}/approvals",
+	"source": "HandoverController#createHandoverDraft, #handleHandoverApproval",
+	"should_refuse": false,
+	"expected_keywords": [
+		"POST /{handoverId}/drafts",
+		"createHandoverDraft",
+		"POST /drafts/{draftId}/approvals",
+		"handleHandoverApproval"
+	]
+}
+{
+	"id": "h150",
+	"module": "handover",
+	"category": "certificate",
+	"question": "Bagaimana cara mengambil sertifikat baik dari handover maupun dari draft beserta perbedaan path-nya?",
+	"answer": "Sertifikat per handover: `GET /api/v1/mints/branches/{branchId}/handovers/{handoverId}/certificates` (handler `getCertificatesByHandoverId`, path param `handoverId`). Sertifikat per draft: `GET /api/v1/mints/branches/{branchId}/handovers/drafts/{draftId}/certificates` (handler `getCertificatesByDraftId`, path param `draftId`). Keduanya mengembalikan `PageResponseDTO<CertificateListResponse>` dengan message `Certificates fetched successfully` dan default sorting `id` `asc`.",
+	"endpoint": "GET /{handoverId}/certificates, GET /drafts/{draftId}/certificates",
+	"source": "HandoverController#getCertificatesByHandoverId, #getCertificatesByDraftId",
+	"should_refuse": false,
+	"expected_keywords": [
+		"/{handoverId}/certificates",
+		"/drafts/{draftId}/certificates",
+		"getCertificatesByHandoverId",
+		"getCertificatesByDraftId"
+	]
+}

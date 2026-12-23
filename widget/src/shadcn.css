@@ -1,0 +1,289 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Theme tokens (scoped ke root widget, bukan :root, agar aman di-embed)      */
+/* -------------------------------------------------------------------------- */
+
+.ce-shadcn-widget {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #9a4a17;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #f8fafc;
+  --accent-foreground: #0f172a;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #9a4a17;
+  --radius: 0.75rem;
+  --success: #047857;
+  --success-soft: #ecfdf5;
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  --danger: #e11d48;
+  --danger-soft: #fff1f2;
+  --error-bg: #fef2f2;
+  --error-border: #fecaca;
+  --error-text: #991b1b;
+
+  color: var(--foreground);
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ce-shadcn-widget[data-theme='dark'] {
+  --background: #0b1220;
+  --foreground: #e2e8f0;
+  --card: #111a2e;
+  --card-foreground: #e2e8f0;
+  --popover: #111a2e;
+  --popover-foreground: #e2e8f0;
+  --primary-foreground: #ffffff;
+  --secondary: #1e293b;
+  --secondary-foreground: #e2e8f0;
+  --muted: #172036;
+  --muted-foreground: #94a3b8;
+  --accent: #1e293b;
+  --accent-foreground: #e2e8f0;
+  --border: #1e293b;
+  --input: #26344d;
+  --success: #6ee7b7;
+  --success-soft: #0c2a24;
+  --warning: #fcd34d;
+  --warning-soft: #2d2410;
+  --danger: #fda4af;
+  --danger-soft: #3b0d1a;
+  --error-bg: #3b1215;
+  --error-border: #7f1d1d;
+  --error-text: #fecaca;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ce-shadcn-widget[data-theme='auto'] {
+    --background: #0b1220;
+    --foreground: #e2e8f0;
+    --card: #111a2e;
+    --card-foreground: #e2e8f0;
+    --popover: #111a2e;
+    --popover-foreground: #e2e8f0;
+    --primary-foreground: #ffffff;
+    --secondary: #1e293b;
+    --secondary-foreground: #e2e8f0;
+    --muted: #172036;
+    --muted-foreground: #94a3b8;
+    --accent: #1e293b;
+    --accent-foreground: #e2e8f0;
+    --border: #1e293b;
+    --input: #26344d;
+    --success: #6ee7b7;
+    --success-soft: #0c2a24;
+    --warning: #fcd34d;
+    --warning-soft: #2d2410;
+    --danger: #fca5a5;
+    --danger-soft: #321418;
+    --error-bg: #3b1215;
+    --error-border: #7f1d1d;
+    --error-text: #fecaca;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Layout & animasi widget                                                    */
+/* -------------------------------------------------------------------------- */
+
+.ce-shadcn-root {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.ce-shadcn-root[data-position='bottom-left'] {
+  right: auto;
+  left: 20px;
+  align-items: flex-start;
+}
+
+.ce-shadcn-panel {
+  width: min(var(--ce-w, 380px), calc(100vw - 24px));
+  height: min(var(--ce-h, 560px), calc(100vh - 110px));
+  max-height: calc(100vh - 110px);
+  animation: ce-shadcn-pop 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: bottom right;
+}
+
+.ce-shadcn-root[data-position='bottom-left'] .ce-shadcn-panel {
+  transform-origin: bottom left;
+}
+
+@keyframes ce-shadcn-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ce-shadcn-header {
+  color: #fff;
+  background: linear-gradient(
+    135deg,
+    var(--primary),
+    color-mix(in srgb, var(--primary) 72%, #000 28%)
+  );
+}
+
+.ce-shadcn-messages {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent)
+    transparent;
+}
+
+.ce-shadcn-messages::-webkit-scrollbar {
+  width: 7px;
+}
+
+.ce-shadcn-messages::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted-foreground) 32%, transparent);
+}
+
+/* Badge confidence */
+.ce-badge-grounded {
+  background-color: var(--success-soft);
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 28%, transparent);
+}
+
+.ce-badge-partial {
+  background-color: var(--warning-soft);
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 28%, transparent);
+}
+
+.ce-badge-notfound {
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 28%, transparent);
+}
+
+.ce-error-bubble {
+  background-color: var(--error-bg);
+  border-color: var(--error-border);
+  color: var(--error-text);
+}
+
+/* Dropdown modul (hanya fade agar tidak mengganggu positioning Radix) */
+.ce-select-content {
+  animation: ce-shadcn-dropdown-in 120ms ease-out;
+}
+
+@keyframes ce-shadcn-dropdown-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Pertanyaan cepat, guided discovery & pilihan service */
+.ce-suggestions,
+.ce-guided-discovery,
+.ce-service-options {
+  animation: ce-shadcn-suggestion-in 200ms ease-out both;
+}
+
+@keyframes ce-shadcn-suggestion-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Markdown answer */
+.ce-markdown > :first-child {
+  margin-top: 0;
+}
+
+.ce-markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .ce-shadcn-root {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    align-items: flex-end;
+  }
+
+  .ce-shadcn-root[data-position='bottom-left'] {
+    align-items: flex-end;
+  }
+
+  .ce-shadcn-panel {
+    width: 100%;
+    height: min(var(--ce-h, 560px), calc(100vh - 96px));
+    max-height: calc(100vh - 96px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ce-shadcn-panel,
+  .ce-select-content,
+  .ce-suggestions,
+  .ce-guided-discovery,
+  .ce-service-options {
+    animation: none;
+  }
+}

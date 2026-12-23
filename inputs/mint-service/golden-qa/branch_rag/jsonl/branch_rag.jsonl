@@ -1,0 +1,400 @@
+{
+	"id": "q01",
+	"module": "branch",
+	"category": "overview",
+	"question": "Apa base path dan nama resource API untuk modul branch?",
+	"answer": "Base path modul branch adalah `/api/v1/mints/branches`. Nilainya didefinisikan lewat anotasi `@Path(\"/api/v1/mints/branches\")` pada class `BranchController`, dengan OpenAPI tag `Branch` (deskripsi \"Branch API\"). Semua endpoint di dalamnya bersifat authenticated karena class dianotasi `@Authenticated` dan `@SecurityRequirement` untuk `basicAuth` serta `jwtAuth`.",
+	"endpoint": "—",
+	"source": "branch/controller/BranchController.java (anotasi class)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"/api/v1/mints/branches",
+		"BranchController",
+		"Branch API",
+		"basicAuth",
+		"jwtAuth"
+	]
+}
+{
+	"id": "q02",
+	"module": "branch",
+	"category": "overview",
+	"question": "Endpoint apa saja yang tersedia di BranchController?",
+	"answer": "Ada 13 endpoint handler: (1) `GET /api/v1/mints/branches` list branch; (2) `GET /api/v1/mints/branches/{branchId}` detail branch; (3) `POST /api/v1/mints/branches/drafts` buat draft; (4) `PUT /api/v1/mints/branches/drafts/{branchId}` update draft; (5) `GET /api/v1/mints/branches/drafts` list draft; (6) `GET /api/v1/mints/branches/drafts/{draftId}` detail draft; (7) `POST /api/v1/mints/branches/drafts/{draftId}/approvals` approve/reject draft; (8) `GET /api/v1/mints/branches/{branchId}/suppliers/{supplierId}/orders` list request order; (9) `GET .../orders/mint-totals` total berat order; (10) `GET .../orders/exports` export order CSV; (11) `GET /api/v1/mints/branches/{branchId}/distributions` list distribution; (12) `GET .../distributions/mint-totals` total berat distribution; (13) `GET .../distributions/exports` export distribution CSV.",
+	"endpoint": "—",
+	"source": "BranchController.java (semua method handler)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"13 endpoint handler",
+		"/api/v1/mints/branches/drafts",
+		"/orders/mint-totals",
+		"/distributions/exports"
+	]
+}
+{
+	"id": "q03",
+	"module": "branch",
+	"category": "overview",
+	"question": "Service layer apa yang dipakai oleh BranchController?",
+	"answer": "Controller meng-inject tiga service: `BranchService` untuk branch dan branch draft, `OrderService` untuk request order per branch+supplier, dan `DistributionService` untuk request distribution per branch. Controller tidak menyimpan business logic; semua logika ada di service dan data diambil lewat repository/entity view.",
+	"endpoint": "—",
+	"source": "BranchController.java (field @Inject)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"BranchService",
+		"OrderService",
+		"DistributionService"
+	]
+}
+{
+	"id": "q04",
+	"module": "branch",
+	"category": "overview",
+	"question": "Apakah endpoint branch memerlukan autentikasi?",
+	"answer": "Ya. `BranchController` dianotasi `@Authenticated`, sehingga request tanpa kredensial valid akan ditolak. Skema keamanan yang didokumentasikan ada dua: `basicAuth` dan `jwtAuth` melalui `@SecurityRequirement` di level class.",
+	"endpoint": "semua",
+	"source": "BranchController.java (anotasi class)",
+	"should_refuse": false,
+	"expected_keywords": [
+		"@Authenticated",
+		"@SecurityRequirement",
+		"basicAuth",
+		"jwtAuth"
+	]
+}
+{
+	"id": "q05",
+	"module": "branch",
+	"category": "branch-list",
+	"question": "Bagaimana cara mengambil daftar branch?",
+	"answer": "Panggil `GET /api/v1/mints/branches` tanpa path parameter. Query parameter yang didukung: `page` (default 0, minimal 0), `size` (default 10, 1–100), `sort` (default `lastModifiedDate`), `order` (default `desc`), `filter`, dan `q`. Response-nya `RestResponse<ResponseDTO<PageResponseDTO<BranchListItemResponse>>>` dengan message \"Branch list fetched successfully\".",
+	"endpoint": "GET /api/v1/mints/branches",
+	"source": "BranchController#getBranchList, BranchService#getBranchList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"GET /api/v1/mints/branches",
+		"lastModifiedDate",
+		"Branch list fetched successfully"
+	]
+}
+{
+	"id": "q06",
+	"module": "branch",
+	"category": "branch-list",
+	"question": "Berapa nilai default dan batas pagination di endpoint list branch?",
+	"answer": "`page` default `0` dengan `@Min(0)`, `size` default `10` dengan `@Min(1) @Max(100)`. Nilai di luar batas akan gagal validasi. `PageResponseDTO` menghitung `totalPages = ceil(totalElements / size)`, `hasNext = page < totalPages - 1`, dan `hasPrevious = page > 0`.",
+	"endpoint": "GET /api/v1/mints/branches",
+	"source": "BranchController#getBranchList, common/dto/response/PageResponseDTO.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"default `0`",
+		"default `10`",
+		"maksimal `100`",
+		"totalPages"
+	]
+}
+{
+	"id": "q07",
+	"module": "branch",
+	"category": "branch-list",
+	"question": "Field apa yang dikembalikan pada list branch?",
+	"answer": "`BranchListItemResponse` berisi `id` (UUID), `name`, `code`, `lastModifiedBy`, dan `lastModifiedDate` (format `yyyy-MM-dd'T'HH:mm:ssXXX`). Field `id` tidak bisa dipakai untuk sorting (`@FilterBlaze(sort = false)`).",
+	"endpoint": "GET /api/v1/mints/branches",
+	"source": "branch/dto/response/BranchListItemResponse.java, BranchListResponse.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"BranchListItemResponse",
+		"lastModifiedBy",
+		"lastModifiedDate",
+		"sort = false"
+	]
+}
+{
+	"id": "q08",
+	"module": "branch",
+	"category": "branch-list",
+	"question": "Bagaimana cara memfilter daftar branch berdasarkan kode?",
+	"answer": "Gunakan query `filter` dengan DSL `field:operator:value`. Untuk pencarian sebagian kode: `filter=code:like:ID001`. Contoh lain: `filter=code:like:ID001;name:like:Tangerang` (AND dengan `;`), `filter=code:eq:ID0010002|name:like:Jakarta` (OR dengan `|`), dan grouping `filter=(code:like:ID001|code:like:ID002);name:like:KCP`. Operator yang didukung: `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `like`, `nlike`, `in`, `nin`. Operator `like` otomatis membungkus nilai dengan `%value%`, dan `in`/`nin` menerima nilai dipisah koma.",
+	"endpoint": "GET /api/v1/mints/branches",
+	"source": "common/filter/pagination/FilterParser.java, FilterBlazeCriteria.java, FilterValueConverter.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"field:operator:value",
+		"code:like:ID001",
+		"like",
+		"nlike"
+	]
+}
+{
+	"id": "q09",
+	"module": "branch",
+	"category": "branch-list",
+	"question": "Apa fungsi parameter q pada endpoint list?",
+	"answer": "`q` adalah global search. Nilainya diubah menjadi pola `%q%` lalu di-OR-kan ke semua field yang ditandai `search = true`. Untuk list branch field tersebut adalah `name` dan `code`. Jika tidak ada field searchable, `q` diabaikan. `q` berbeda dari `filter` karena tidak menyebut nama field dan hanya mendukung pencarian substring.",
+	"endpoint": "GET /api/v1/mints/branches",
+	"source": "FilterBlazeCriteria#applySearch, BranchListResponse.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"global search",
+		"search = true",
+		"name",
+		"code"
+	]
+}
+{
+	"id": "q10",
+	"module": "branch",
+	"category": "branch-detail",
+	"question": "Bagaimana cara mengambil detail satu branch?",
+	"answer": "Panggil `GET /api/v1/mints/branches/{branchId}` dengan `branchId` bertipe UUID. Response `BranchDetailItemResponse` berisi `id`, `name`, `code`, `createdBy`, `createdDate`, `lastModifiedBy`, `lastModifiedDate` dengan message \"Branch detail fetched successfully\". Jika tidak ditemukan, service melempar `ResourceNotFoundException(\"Branch not found\")` yang dipetakan menjadi HTTP 404.",
+	"endpoint": "GET /api/v1/mints/branches/{branchId}",
+	"source": "BranchController#getBranchDetail, BranchService#getBranchDetail",
+	"should_refuse": false,
+	"expected_keywords": [
+		"GET /api/v1/mints/branches/{branchId}",
+		"BranchDetailItemResponse",
+		"Branch not found",
+		"404"
+	]
+}
+{
+	"id": "q11",
+	"module": "branch",
+	"category": "branch-list",
+	"question": "Apakah list dan detail branch di-cache?",
+	"answer": "Ya. `BranchService#getCachedBranchList` memakai `@CacheResult(cacheName = \"mint-branch-list\")` dan `getCachedBranchDetail` memakai `@CacheResult(cacheName = \"mint-branch-detail\")`. Karena anotasi cache tidak aktif pada self-invocation, service meng-inject dirinya sendiri (`BranchService self`) dan memanggil method cache lewat `self`. Cache dihapus lewat `invalidateBranchCaches()` yang memakai `@CacheInvalidateAll` untuk kedua cache, sekaligus memanggil `channelRequestCache.invalidateCatalog()` dan `atgmsBackOfficeService.invalidateAtgmCaches()`.",
+	"endpoint": "GET /api/v1/mints/branches, GET /api/v1/mints/branches/{branchId}",
+	"source": "BranchService.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"mint-branch-list",
+		"mint-branch-detail",
+		"@CacheResult",
+		"invalidateBranchCaches"
+	]
+}
+{
+	"id": "q12",
+	"module": "branch",
+	"category": "cross-cutting",
+	"question": "Apa bentuk envelope response standar API ini?",
+	"answer": "Semua endpoint mengembalikan `ResponseDTO<T>` dengan field `success` (boolean), `message` (String), `data` (T), dan `error` (`ErrorDetailsDTO`). Sukses dibuat lewat `ResponseDTO.success(message, data)` sehingga `error` bernilai null. `ErrorDetailsDTO` berisi `code`, `message`, `details`, `timestamp`, dan `path`.",
+	"endpoint": "semua",
+	"source": "common/dto/response/ResponseDTO.java, ErrorDetailsDTO.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"ResponseDTO",
+		"success",
+		"message",
+		"ErrorDetailsDTO",
+		"code",
+		"timestamp",
+		"path"
+	]
+}
+{
+	"id": "q13",
+	"module": "branch",
+	"category": "cross-cutting",
+	"question": "Bagaimana struktur data pagination yang dikembalikan?",
+	"answer": "`PageResponseDTO<T>` berisi `content` (List<T>), `totalElements` (long), `totalPages` (int), `page` (int), `size` (int), `hasNext` (boolean), dan `hasPrevious` (boolean). Objek ini berada di dalam field `data` pada `ResponseDTO`, jadi path aksesnya `data.content`, `data.totalElements`, dan seterusnya.",
+	"endpoint": "semua endpoint list",
+	"source": "common/dto/response/PageResponseDTO.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"PageResponseDTO",
+		"totalElements",
+		"totalPages",
+		"hasNext",
+		"hasPrevious"
+	]
+}
+{
+	"id": "q14",
+	"module": "branch",
+	"category": "branch-draft",
+	"question": "Bagaimana cara membuat branch baru di aplikasi ini?",
+	"answer": "Branch tidak dibuat langsung. Langkahnya: kirim `POST /api/v1/mints/branches/drafts` dengan body `CreateBranchDraftRequest` (`name`, `code`), lalu approve draft tersebut lewat `POST /api/v1/mints/branches/drafts/{draftId}/approvals` dengan `action = APPROVE`. Branch baru benar-benar dibuat pada saat approval, bukan saat draft dibuat. Tidak ada endpoint `POST /api/v1/mints/branches`.",
+	"endpoint": "POST /api/v1/mints/branches/drafts",
+	"source": "BranchController#createBranchDraft, BranchService#createBranchDraft, #approveBranchDraft",
+	"should_refuse": false,
+	"expected_keywords": [
+		"POST /api/v1/mints/branches/drafts",
+		"/approvals",
+		"PENDING_CHECK_APPROVAL"
+	]
+}
+{
+	"id": "q15",
+	"module": "branch",
+	"category": "branch-draft",
+	"question": "Apa isi body dan aturan validasi saat membuat branch draft?",
+	"answer": "Body `CreateBranchDraftRequest` hanya punya dua field: `name` dan `code`. Aturannya: `name` wajib (`@NotBlank`), maksimal 50 karakter, dan hanya boleh huruf, angka, serta spasi (`^[a-zA-Z0-9\\s]+$`); `code` wajib, maksimal 25 karakter, dan hanya huruf serta angka (`^[a-zA-Z0-9]+$`). Contoh: `{\"name\":\"KCP Tangerang Jatiuwung\",\"code\":\"ID0010001\"}`.",
+	"endpoint": "POST /api/v1/mints/branches/drafts",
+	"source": "branch/dto/request/CreateBranchDraftRequest.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"CreateBranchDraftRequest",
+		"maksimal 50",
+		"maksimal 25",
+		"a-zA-Z0-9"
+	]
+}
+{
+	"id": "q16",
+	"module": "branch",
+	"category": "branch-draft",
+	"question": "Apa response dari pembuatan branch draft?",
+	"answer": "`BranchDraftSubmittedResponse` berisi `id` (UUID draft), `draftNo`, `status`, `action`, `submittedBy`, dan `submittedDate`. Draft baru selalu berstatus `PENDING_CHECK_APPROVAL` dengan action `CREATE`. Message response \"Branch draft created successfully\".",
+	"endpoint": "POST /api/v1/mints/branches/drafts",
+	"source": "BranchController#createBranchDraft, BranchService#createBranchDraft",
+	"should_refuse": false,
+	"expected_keywords": [
+		"BranchDraftSubmittedResponse",
+		"PENDING_CHECK_APPROVAL",
+		"CREATE",
+		"Branch draft created successfully"
+	]
+}
+{
+	"id": "q17",
+	"module": "branch",
+	"category": "branch-draft",
+	"question": "Bagaimana format nomor draft branch?",
+	"answer": "Nomor draft dibuat oleh `BusinessNumberGenerator` dengan tipe `BusinessNumberType.BRANCH_DRAFT`, yang dikonfigurasi dengan prefix `BRD` dan panjang 50. Contoh nilai yang muncul di dokumentasi DTO adalah `BRD1207260001`. Nomor ini di-generate setiap kali draft dibuat, termasuk saat update draft.",
+	"endpoint": "POST /api/v1/mints/branches/drafts",
+	"source": "common/enums/BusinessNumberType.java, BranchService#createBranchDraft",
+	"should_refuse": false,
+	"expected_keywords": [
+		"BusinessNumberGenerator",
+		"BRANCH_DRAFT",
+		"BRD",
+		"BRD1207260001"
+	]
+}
+{
+	"id": "q18",
+	"module": "branch",
+	"category": "branch-draft",
+	"question": "Apa yang terjadi jika kode branch sudah dipakai saat create draft?",
+	"answer": "Service mengecek tabel `BRANCH` (bukan tabel draft) dengan `code` yang sama. Jika sudah ada, request ditolak dengan `BadRequestException(\"Branch already exists\")` yang menjadi HTTP 400. Artinya draft yang masih pending tidak menghalangi pembuatan draft lain dengan kode sama.",
+	"endpoint": "POST /api/v1/mints/branches/drafts",
+	"source": "BranchService#createBranchDraft",
+	"should_refuse": false,
+	"expected_keywords": [
+		"BRANCH",
+		"Branch already exists",
+		"400"
+	]
+}
+{
+	"id": "q19",
+	"module": "branch",
+	"category": "branch-draft",
+	"question": "Bagaimana cara mengubah data branch yang sudah ada?",
+	"answer": "Kirim `PUT /api/v1/mints/branches/drafts/{branchId}` dengan body `CreateBranchDraftRequest` (`name`, `code`). Service memvalidasi branch harus ada (404 \"Branch not found\") dan `code` harus unik selain branch itu sendiri (400 \"Branch with code ... already exists\"), lalu membuat draft baru dengan action `UPDATE` dan status `PENDING_CHECK_APPROVAL`. Perubahan pada tabel `BRANCH` baru terjadi setelah draft di-approve.",
+	"endpoint": "PUT /api/v1/mints/branches/drafts/{branchId}",
+	"source": "BranchController#updateBranchDraft, BranchService#updateBranchDraft",
+	"should_refuse": false,
+	"expected_keywords": [
+		"PUT /api/v1/mints/branches/drafts/{branchId}",
+		"UPDATE",
+		"PENDING_CHECK_APPROVAL",
+		"Branch not found"
+	]
+}
+{
+	"id": "q20",
+	"module": "branch",
+	"category": "branch-draft",
+	"question": "Kenapa path param pada update draft bernama branchId, bukan draftId?",
+	"answer": "Karena endpoint ini menerima id branch yang akan diubah, bukan id draft. Service memakai nilai tersebut untuk mengisi field `branchId` pada draft baru dan untuk validasi keunikan kode dengan pengecualian `id != branchId`. Id draft hasil pembuatan baru tersedia pada field `id` di response `BranchDraftSubmittedResponse`.",
+	"endpoint": "PUT /api/v1/mints/branches/drafts/{branchId}",
+	"source": "BranchService#updateBranchDraft, BranchController#updateBranchDraft",
+	"should_refuse": false,
+	"expected_keywords": [
+		"branchId",
+		"draftId",
+		"id != branchId"
+	]
+}
+{
+	"id": "q21",
+	"module": "branch",
+	"category": "branch-draft",
+	"question": "Field audit apa yang diisi otomatis saat membuat atau mengubah draft?",
+	"answer": "`submittedBy` diambil dari `UserAuditor.getCurrentUser()` dan `submittedDate` diisi `OffsetDateTime.now()`. Field approval (`approvedBy`, `approvedDate`, `rejectedBy`, `rejectedDate`) masih null sampai endpoint approvals dipanggil. Body request tidak boleh mengirim field audit tersebut.",
+	"endpoint": "POST /api/v1/mints/branches/drafts, PUT /api/v1/mints/branches/drafts/{branchId}",
+	"source": "BranchService#createBranchDraft, #updateBranchDraft",
+	"should_refuse": false,
+	"expected_keywords": [
+		"UserAuditor.getCurrentUser",
+		"OffsetDateTime.now",
+		"approvedBy",
+		"submittedBy"
+	]
+}
+{
+	"id": "q22",
+	"module": "branch",
+	"category": "branch-draft",
+	"question": "Bagaimana cara melihat daftar branch draft?",
+	"answer": "Panggil `GET /api/v1/mints/branches/drafts`. Query param sama seperti list branch: `page` (default 0), `size` (default 10, maks 100), `sort` (default `submittedDate`), `order` (default `desc`), `filter`, `q`. Response berisi `PageResponseDTO<BranchDraftListResponse>` dengan message \"Branch drafts fetched successfully\".",
+	"endpoint": "GET /api/v1/mints/branches/drafts",
+	"source": "BranchController#getBranchDraftList",
+	"should_refuse": false,
+	"expected_keywords": [
+		"GET /api/v1/mints/branches/drafts",
+		"submittedDate",
+		"Branch drafts fetched successfully"
+	]
+}
+{
+	"id": "q23",
+	"module": "branch",
+	"category": "branch-draft",
+	"question": "Field apa saja yang ada di list branch draft?",
+	"answer": "`id`, `draftNo`, `name`, `code`, `status`, `action`, `submittedBy`, `submittedDate`, `approvedBy`, `approvedDate`, `rejectedBy`, `rejectedDate`. Field yang bisa dipakai untuk `q` (search) adalah `draftNo`, `name`, dan `code`. `id` tidak bisa dipakai untuk sorting.",
+	"endpoint": "GET /api/v1/mints/branches/drafts",
+	"source": "branch/dto/response/BranchDraftListResponse.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"BranchDraftListResponse",
+		"draftNo",
+		"submittedDate",
+		"approvedBy",
+		"rejectedDate"
+	]
+}
+{
+	"id": "q24",
+	"module": "branch",
+	"category": "branch-draft",
+	"question": "Bagaimana cara memfilter draft berdasarkan status?",
+	"answer": "Gunakan `filter=status:eq:PENDING_CHECK_APPROVAL`. Untuk beberapa status sekaligus: `filter=status:in:PENDING_CHECK_APPROVAL,APPROVED`. Filter juga bisa dikombinasikan dengan action, misalnya `filter=status:eq:PENDING_CHECK_APPROVAL;action:eq:UPDATE`. Nilai enum harus ditulis sama persis dengan nama enum.",
+	"endpoint": "GET /api/v1/mints/branches/drafts",
+	"source": "BranchDraftListResponse.java, FilterBlazeCriteria.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"status:eq:PENDING_CHECK_APPROVAL",
+		"status:in:PENDING_CHECK_APPROVAL,APPROVED",
+		"action:eq:UPDATE"
+	]
+}
+{
+	"id": "q25",
+	"module": "branch",
+	"category": "branch-draft",
+	"question": "Apa saja status dan action pada branch draft?",
+	"answer": "Status draft (`BranchDraftStatus`): `PENDING_CHECK_APPROVAL`, `APPROVED`, `REJECTED`. Action draft (`BranchDraftAction`): `CREATE` untuk pengajuan branch baru, `UPDATE` untuk pengajuan perubahan branch yang sudah ada. Keduanya disimpan sebagai string di database (`@Enumerated(EnumType.STRING)`).",
+	"endpoint": "—",
+	"source": "branch/enums/BranchDraftStatus.java, BranchDraftAction.java",
+	"should_refuse": false,
+	"expected_keywords": [
+		"PENDING_CHECK_APPROVAL",
+		"APPROVED",
+		"REJECTED",
+		"BranchDraftStatus",
+		"BranchDraftAction"
+	]
+}

@@ -1,0 +1,198 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT_DIR"
+
+VENV_PY="$ROOT_DIR/.venv/bin/python"
+VENV_UVICORN="$ROOT_DIR/.venv/bin/uvicorn"
+
+if [[ ! -x "$VENV_PY" ]]; then
+  echo "ERROR: .venv belum ditemukan di $ROOT_DIR/.venv" >&2
+  exit 1
+fi
+
+export PYTHONPATH="$ROOT_DIR"
+
+# Load .env jika ada (tanpa menimpa env yang sudah di-export)
+if [[ -f "$ROOT_DIR/.env" ]]; then
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
+    [[ "$line" != *=* ]] && continue
+    key="${line%%=*}"
+    val="${line#*=}"
+    key="$(printf '%s' "$key" | xargs)"
+    # Hapus tanda kutip luar jika ada ("..." atau '...')
+    if [[ "$val" =~ ^\"(.*)\"$ ]]; then
+      val="${BASH_REMATCH[1]}"
+    elif [[ "$val" =~ ^\'(.*)\'$ ]]; then
+      val="${BASH_REMATCH[1]}"
+    fi
+    if [[ -z "${!key+x}" ]]; then
+      export "$key=$val"
+    fi
+  done < "$ROOT_DIR/.env"
+fi
+
+SQL_CONTAINER="${RAG_SQL_CONTAINER:-core-emas-rag-sqlserver}"
+SQL_DB="${RAG_SQL_DB:-core_emas_rag}"
+SQL_USER="${RAG_SQL_USER:-sa}"
+SQL_PASS="${RAG_SQL_PASS:-CoreEmas12345!}"
+SQL_HOST_PORT="${RAG_SQL_PORT:-14330}"
+API_HOST="${RAG_API_HOST:-127.0.0.1}"
+API_PORT="${RAG_API_PORT:-8100}"
+SERVICE_CODE="${SERVICE_CODE:-mint-service}"
+RAG_CLIENT_TOKEN="${RAG_CLIENT_TOKEN:-}"
+
+sql_exec() {
+  docker exec -i "$SQL_CONTAINER" /opt/mssql-tools18/bin/sqlcmd \
+    -S "127.0.0.1,1433" -U "$SQL_USER" -P "$SQL_PASS" -d "$SQL_DB" -C \
+    -Q "$1"
+}
+
+get_port_pids() {
+  lsof -tiTCP:"$API_PORT" -sTCP:LISTEN 2>/dev/null || true
+}
+
+stop_api() {
+  local pids
+  pids="$(get_port_pids)"
+  if [[ -z "$pids" ]]; then
+    echo "Tidak ada proses FastAPI yang berjalan di port ${API_PORT}."
+    return 0
+  fi
+  echo "Menghentikan proses di port ${API_PORT} (PID: $(echo "$pids" | tr '\n' ' '))..."
+  # shellcheck disable=SC2086
+  kill -TERM $pids 2>/dev/null || true
+  sleep 1
+  pids="$(get_port_pids)"
+  if [[ -n "$pids" ]]; then
+    # shellcheck disable=SC2086
+    kill -9 $pids 2>/dev/null || true
+  fi
+  echo "Port ${API_PORT} sudah bersih."
+}
+
+start_api() {
+  local pids
+  pids="$(get_port_pids)"
+  if [[ -n "$pids" ]]; then
+    echo "ERROR: Port ${API_PORT} sudah dipakai (PID: $(echo "$pids" | tr '\n' ' '))." >&2
+    echo "Jalankan './ragctl stop' atau './ragctl restart' terlebih dahulu." >&2
+    exit 1
+  fi
+
+  echo "Starting FastAPI RAG at http://${API_HOST}:${API_PORT} (SQL host port: ${SQL_HOST_PORT})..."
+  echo "Watching reload dirs: api/, pipelines/"
+  exec "$VENV_UVICORN" api.main:app \
+    --host "$API_HOST" \
+    --port "$API_PORT" \
+    --reload \
+    --reload-dir "$ROOT_DIR/api" \
+    --reload-dir "$ROOT_DIR/pipelines"
+}
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+  up|api|serve)
+    start_api
+    ;;
+  stop|down)
+    stop_api
+    ;;
+  restart)
+    stop_api
+    start_api
+    ;;
+  index)
+    "$VENV_PY" -m pipelines.sqlserver_indexer
+    ;;
+  eval)
+    "$VENV_PY" -m api.eval_runner "$@"
+    ;;
+  health)
+    curl -sf "http://${API_HOST}:${API_PORT}/health/" || curl -sf "http://${API_HOST}:${API_PORT}/health"
+    echo ""
+    ;;
+  migrate)
+    echo "Memastikan database ${SQL_DB} ada di container ${SQL_CONTAINER}..."
+    docker exec -i "$SQL_CONTAINER" /opt/mssql-tools18/bin/sqlcmd \
+      -S "127.0.0.1,1433" -U "$SQL_USER" -P "$SQL_PASS" -d master -C \
+      -Q "IF DB_ID(N'${SQL_DB}') IS NULL CREATE DATABASE [${SQL_DB}];"
+    shopt -s nullglob
+    sql_files=("$ROOT_DIR"/sql/*.sql)
+    shopt -u nullglob
+    if [[ ${#sql_files[@]} -eq 0 ]]; then
+      echo "ERROR: tidak ada file .sql di $ROOT_DIR/sql" >&2
+      exit 1
+    fi
+    for f in "${sql_files[@]}"; do
+      echo ">> Applying $(basename "$f") -> ${SQL_DB} (idempotent, aman diulang)..."
+      docker exec -i "$SQL_CONTAINER" /opt/mssql-tools18/bin/sqlcmd \
+        -S "127.0.0.1,1433" -U "$SQL_USER" -P "$SQL_PASS" -d "$SQL_DB" -C < "$f"
+    done
+    echo "Migration selesai. Lihat tabel dengan: ./ragctl tables"
+    ;;
+  tables)
+    sql_exec "SELECT t.name AS table_name, SUM(p.rows) AS row_count FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id JOIN sys.partitions p ON p.object_id = t.object_id AND p.index_id IN (0,1) WHERE s.name = 'rag' GROUP BY t.name ORDER BY t.name;"
+    ;;
+  sql)
+    sql_exec "$*"
+    ;;
+  chunks)
+    sql_exec "SELECT doc_type, module_name, COUNT(*) AS total_chunks FROM rag.kb_chunks WHERE service_code = '${SERVICE_CODE}' GROUP BY doc_type, module_name;"
+    ;;
+  logs)
+    sql_exec "SELECT TOP 10 * FROM rag.chat_audit_logs ORDER BY 1 DESC;"
+    ;;
+  conn)
+    "$VENV_PY" -c "from pipelines.config import settings; print(settings.sqlserver_conn_str)"
+    ;;
+  chat)
+    question="${1:-Jelaskan endpoint POST /api/v1/mint/orders dan autentikasinya}"
+    session_id="${2:-sess-ragctl}"
+    module_filter="${3:-}"
+    payload="$("$VENV_PY" -c '
+import json, sys
+q, s, m = sys.argv[1], sys.argv[2], sys.argv[3]
+print(json.dumps({
+    "session_id": s,
+    "user_id": "dev-user",
+    "question": q,
+    "module_filter": m if m else None,
+}, ensure_ascii=False))
+' "$question" "$session_id" "$module_filter")"
+
+    curl_args=(-sf -X POST "http://${API_HOST}:${API_PORT}/api/v1/rag/mint/chat" -H "Content-Type: application/json")
+    if [[ -n "$RAG_CLIENT_TOKEN" ]]; then
+      curl_args+=(-H "Authorization: Bearer ${RAG_CLIENT_TOKEN}")
+    fi
+    curl "${curl_args[@]}" -d "$payload"
+    echo ""
+    ;;
+  help|*)
+    cat <<'USAGE'
+Pemakaian: ./ragctl <command>
+
+Commands:
+  up | api | serve              Jalankan Uvicorn FastAPI (reload hanya di api/ & pipelines/)
+  stop | down                   Hentikan proses FastAPI di port API (default: 8100)
+  restart                       Hentikan lalu jalankan ulang FastAPI
+  index                         Jalankan pipelines.sqlserver_indexer
+  eval [DATASET...] [opsi]      Jalankan evaluasi retrieval Golden QA (default: semua dataset)
+                                Contoh: ./ragctl eval branch | ./ragctl eval handover
+                                Opsi: --top-k N --min-score X --json-report PATH --verbose
+  health                        Cek endpoint /health
+  chunks                        Cek jumlah chunk di rag.kb_chunks
+  migrate                       Terapkan semua file sql/*.sql ke database (idempotent)
+  tables                        Lihat daftar tabel schema rag beserta jumlah baris
+  sql "<query>"                 Jalankan query SQL ad-hoc
+  logs                          Cek 10 audit log terakhir di rag.chat_audit_logs
+  conn                          Cek SQLSERVER_CONN_STR dari settings
+  chat [q] [sess] [module]      Tes POST /api/v1/rag/mint/chat (otomatis kirim Bearer token jika ada)
+USAGE
+    ;;
+esac
